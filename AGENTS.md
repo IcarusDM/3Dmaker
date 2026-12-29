@@ -20,6 +20,7 @@ then the user guide [Desktop/docs/README.md](Desktop/docs/README.md).
 - Edit `Desktop/` and `Web/` (plus root docs). `Viewer/` is a separate earlier project: leave it unchanged.
 - `Dev_Files/` is read-only reference material.
 - Keep generated test assets and downloaded models; do not clean them up.
+- **Videos are not committed** (owner's rule, 2026-12-29). `.gitignore` excludes them; they stay on the PC.
 - `.gitattributes` turns line-ending conversion off. Leave it that way.
 
 ## Secrets

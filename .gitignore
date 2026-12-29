@@ -3,3 +3,10 @@ __pycache__/
 *.key
 .env*
 *.log
+
+# Videos stay on this PC, not on GitHub
+*.mp4
+*.webm
+*.mov
+*.avi
+*.mkv
