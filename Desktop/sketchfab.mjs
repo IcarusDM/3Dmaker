@@ -104,7 +104,7 @@ export function createSketchfab({cacheDir,token,vocabulary}){
   const uidOf=uid=>{if(!/^[a-f0-9]{32}$/.test(uid))throw new ApiError(400,'Unknown Sketchfab model');return uid}
   const thumbOf=m=>[...(m.thumbnails?.images??[])].sort((a,b)=>a.width-b.width).find(t=>t.width>=200)?.url
   function brief(m,license){
-    const archive=m.archives?.glb?.size?m.archives.glb:m.archives?.gltf
+    const archive=m.archives?.gltf?.size?m.archives.gltf:m.archives?.glb
     const url=thumbOf(m)
     if(url)thumbs.set(m.uid,url)
     return {uid:m.uid,name:String(m.name).slice(0,80),author:String(m.user?.displayName||m.user?.username||'Unknown'),license,
@@ -131,9 +131,12 @@ export function createSketchfab({cacheDir,token,vocabulary}){
   // The best liked, well textured model whose name really mentions the thing asked for.
   async function pick(noun){
     const head=noun.toLowerCase().split(/\s+/).at(-1)
-    const rows=(await search(noun)).filter(m=>m.bytes<=AUTO_LIMIT&&m.faces<=AUTO_FACES&&m.name.toLowerCase().includes(head))
-    const sharp=rows.filter(m=>m.resolution>=2048)
-    return (sharp.length?sharp:rows).sort((a,b)=>b.likes-a.likes)[0]??null
+    // "Old Barrel" is a barrel; "Chest mimic" is not a chest, so names ending in the word come first.
+    const words=m=>m.name.toLowerCase().replace(/\[.*?\]|\(.*?\)/g,' ').match(/[a-z]+/g)??[]
+    const same=w=>w===head||w===head+'s'
+    const rank=m=>(words(m).some(same)?1:0)+(same(words(m).at(-1)??'')?2:0)+(m.resolution>=2048?4:0)
+    return (await search(noun)).filter(m=>m.bytes<=AUTO_LIMIT&&m.faces<=AUTO_FACES&&words(m).some(same))
+      .sort((a,b)=>rank(b)-rank(a)||b.likes-a.likes)[0]??null
   }
   return {
     search,
@@ -158,7 +161,8 @@ export function createSketchfab({cacheDir,token,vocabulary}){
       uidOf(uid)
       const file=path.join(cacheDir,uid+'.glb'),record=path.join(cacheDir,uid+'.json')
       let meta=await readFile(record,'utf8').then(JSON.parse).catch(()=>null)
-      let bytes=meta&&await readFile(file).catch(()=>null)
+      // Copies cached from the reduced GLB archive (1024 px textures) are fetched again.
+      let bytes=meta?.archive&&await readFile(file).catch(()=>null)
       if(!bytes){
         const secret=await token()
         if(!secret)throw new ApiError(503,'No Sketchfab API token. Add it from the project menu.')
@@ -166,18 +170,20 @@ export function createSketchfab({cacheDir,token,vocabulary}){
         const license=LICENSES[info.license?.slug]
         if(!license||!info.isDownloadable||info.isAgeRestricted)throw new ApiError(400,'That model is not free to use under CC0 or CC Attribution')
         const links=await json(API+'/models/'+uid+'/download',{Authorization:'Token '+secret})
-        if(links.glb?.url&&links.glb.size<=ARCHIVE_LIMIT){
-          bytes=await get(links.glb.url,MODEL_LIMIT)
-          if(!isGlb(bytes)||required(bytes).some(e=>UNSUPPORTED.includes(e)||e==='KHR_materials_pbrSpecularGlossiness'))bytes=null
-        }
-        if(!bytes){
-          if(!links.gltf?.url)throw new ApiError(502,'Sketchfab offered no glTF download for that model')
+        // The glTF archive has the textures at full size; Sketchfab's GLB archive shrinks them to 1024 px.
+        let archive='gltf'
+        if(links.gltf?.url&&links.gltf.size<=ARCHIVE_LIMIT){
           bytes=gltfToGlb(unzipAll(await get(links.gltf.url,ARCHIVE_LIMIT),MODEL_LIMIT))
+        }else{
+          if(!links.glb?.url||links.glb.size>ARCHIVE_LIMIT)throw new ApiError(413,'That Sketchfab model is too large for a project')
+          archive='glb'
+          bytes=await get(links.glb.url,MODEL_LIMIT)
+          if(!isGlb(bytes)||required(bytes).includes('KHR_materials_pbrSpecularGlossiness'))throw new ApiError(502,'Sketchfab did not return a usable model')
         }
         if(bytes.length>MODEL_LIMIT)throw new ApiError(413,'That Sketchfab model is too large for a project')
         if(required(bytes).some(e=>UNSUPPORTED.includes(e)))throw new ApiError(502,'That model uses a compression the renderer cannot read')
         meta={uid,name:String(info.name).slice(0,80),author:String(info.user?.displayName||info.user?.username||'Unknown'),authorUrl:info.user?.profileUrl??'',
-          license,licenseUrl:info.license.url??'',page:String(info.viewerUrl??''),provider:'Sketchfab',faces:info.faceCount??0,downloaded:new Date().toISOString()}
+          license,licenseUrl:info.license.url??'',page:String(info.viewerUrl??''),provider:'Sketchfab',archive,faces:info.faceCount??0,downloaded:new Date().toISOString()}
         await mkdir(cacheDir,{recursive:true})
         await writeFile(file,bytes)
         await writeFile(record,JSON.stringify(meta,null,2))

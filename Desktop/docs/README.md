@@ -138,6 +138,7 @@ Desktop only. Tick **High quality** in **Script to scene**, or **High quality as
   large). Sketchfab has no separate texture library; its textures come inside the models.
 - **Script to scene** matches the objects each line names (using Grab3D's model names as the word list) and, in
   a model set, picks a ground texture from the script. Matching is by words, so check the picks.
+- **Scale:** each Sketchfab model is sized from its name (a barrel is smaller than a tent).
 - **Size:** a project holds about 55 MB of downloaded assets. Script matching takes models up to 20 MB, manual
   search shows up to 40 MB.
 - **Credit:** project menu → **Asset credits…** lists authors and licences. MP4 export writes the same list to

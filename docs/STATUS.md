@@ -8,7 +8,7 @@
 - EasyVoice narration with Groq Whisper word timing; clips and transcripts are cached
 - Models: Grab3D, 3d.shep.bot; textures: Grab3D, Poly Haven via shep.bot
 - High quality mode (desktop): Sketchfab CC0 / CC Attribution models and Poly Haven 4K textures, in Script to
-  scene and under Assets. **Downloading from Sketchfab has not been run against the real service** (no token yet)
+  scene and under Assets. Sketchfab models are sized by what their name says (tent, barrel, wolf…)
 - Asset credits list (project menu), written as `<video>.credits.txt` beside each MP4
 - Saving, presets, asset catalog, GLB import, MP4 export (16:9, 9:16, 1:1) with CPU limit
 
@@ -24,7 +24,7 @@
 - Web build: no AI writing, narration or model sources (they need the local server)
 - No licence warning on export; credits are a text file, not drawn into the video
 - High quality: only model sets and library-model harbors have a textured ground; a project holds roughly
-  55 MB of downloaded assets, so large Sketchfab models are skipped; no control to turn a badly oriented model
+  55 MB of downloaded assets, so large Sketchfab models are skipped; no control to turn or resize a model; matching by words can pick an odd one ("tent" → circus tent)
 - `Desktop/docs/README.md` does not yet describe the "More sources" panel
 
 ## Known flaws
@@ -37,7 +37,8 @@
 | `npm test` (editor) | 81/81 | **not rerun** after EasyVoice, Groq writing, new sources, library harbor |
 | `tests/voice_e2e.py` | 23/23 (fake services) | transcript reuse changed, not rerun |
 | `tests/grab3d_e2e.py` | 13/13 | not rerun |
-| High quality mode (2026-12-29) | search, thumbnails, matching, 4K texture, panel clicked through; download path with a stubbed service | real Sketchfab download untested |
+| High quality mode (2026-12-29) | search, thumbnails, matching, 4K texture, panel clicked through; download path with a stubbed service | — |
+| High quality, real token (2026-12-29) | real downloads, 4-shot set scene, MP4 + credits file, one animated model; frames checked | harbor and traffic scenes not tried |
 | "More sources" panel | never clicked through | |
 
 The owner asked on 2026-12-29 to skip testing for speed during that round.

@@ -765,7 +765,7 @@ function syncProps(){
   for(const [id,prop] of Object.entries(project.props??{})){
     target.loadingProps??=new Map()
     if(target.loadingProps.has(id))continue
-    target.loadingProps.set(id,fetch(prop.data).then(r=>r.arrayBuffer()).then(bytes=>target.props.load(id,bytes)).then(()=>{
+    target.loadingProps.set(id,fetch(prop.data).then(r=>r.arrayBuffer()).then(bytes=>target.props.load(id,bytes,prop)).then(()=>{
       if(stage!==target)return
       for(const k of Object.keys(images))delete images[k]
       sidebar();timeline();paintFrame()

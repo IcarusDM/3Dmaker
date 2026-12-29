@@ -82,7 +82,7 @@ export function newSetStage(canvas,settings){
     sky.material.uniforms.top.value.set(look.top);sky.material.uniforms.low.value.set(look.low)
     scene.fog.color.set(look.fog)
     // A texture supplies its own colour, so it is only tinted by the light.
-    grass.color.set(grass.map?'#ffffff':look.ground);dirt.color.set(look.path)
+    grass.color.set(grass.map?'#ffffff':look.ground);dirt.color.set(dirt.map?'#cdb795':look.path)
     hemi.intensity=look.hemi*shot.brightness;sun.color.set(look.sun);sun.intensity=look.key*shot.brightness
     stars.visible=night;moon.visible=night
     moon.scale.setScalar(1)
@@ -97,7 +97,7 @@ export function newSetStage(canvas,settings){
       if(id===shot.focus&&shot.enter){const t=Math.min(1,u*shot.duration/.7);pop=1+2.2*Math.pow(t-1,3)+1.2*Math.pow(t-1,2)}
       props.place(id,time,x,.02,z,SIZE*Math.max(.001,pop),-x*.12)
       if(id===shot.focus)focus.set(x,0,z)
-      if(/campfire|fire|lantern|torch|candle/.test(id)&&!fire)fire=[x,z]
+      if(/campfire|fire|lantern|torch|candle/.test(id+' '+props.name(id).toLowerCase())&&!fire)fire=[x,z]
     })
     glow.intensity=fire?(night?22:shot.light==='Sunset'?10:2)*(1+.12*Math.sin(time*11)+.08*Math.sin(time*23)):0
     if(fire)glow.position.set(fire[0],1.1,fire[1]+.4)
@@ -122,5 +122,6 @@ export function newSetStage(canvas,settings){
     renderer.dispose()
   }
   const load=async()=>{throw Error('Add models from the Grab3D library in a model set')}
-  return {dispose,draw,load,props,setTexture:url=>applyTexture(grass,url,24),exportables:{world:scene}}
+  return {dispose,draw,load,props,// The clearing shares the ground texture, tiled to the same size and tinted like trodden earth.
+    setTexture:url=>applyTexture(grass,url,24).then(()=>{dirt.map=grass.map.clone();dirt.map.repeat.set(2.5,2.5);dirt.needsUpdate=true}),exportables:{world:scene}}
 }
