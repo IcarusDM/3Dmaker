@@ -1,0 +1,79 @@
+{
+  "id": "voice-009c7c8796e4289e433a",
+  "text": "Milo starts to steer the little launch.",
+  "voice": "am_michael",
+  "direction": "warm",
+  "duration": 2.95,
+  "words": [
+    [
+      0.42,
+      0.74
+    ],
+    [
+      0.74,
+      1.08
+    ],
+    [
+      1.08,
+      1.26
+    ],
+    [
+      1.26,
+      1.52
+    ],
+    [
+      1.52,
+      1.7
+    ],
+    [
+      1.7,
+      1.84
+    ],
+    [
+      1.84,
+      2.44
+    ]
+  ],
+  "synced": true,
+  "heard": [
+    {
+      "word": "Milo",
+      "start": 0.42,
+      "end": 0.74
+    },
+    {
+      "word": "starts",
+      "start": 0.74,
+      "end": 1.08
+    },
+    {
+      "word": "to",
+      "start": 1.08,
+      "end": 1.26
+    },
+    {
+      "word": "steer",
+      "start": 1.26,
+      "end": 1.52
+    },
+    {
+      "word": "the",
+      "start": 1.52,
+      "end": 1.7
+    },
+    {
+      "word": "little",
+      "start": 1.7,
+      "end": 1.84
+    },
+    {
+      "word": "launch.",
+      "start": 1.84,
+      "end": 2.44
+    }
+  ],
+  "warning": "",
+  "ttsProvider": "EasyVoice",
+  "sttModel": "whisper-large-v3-turbo",
+  "created": "2026-12-29T11:49:26.448Z"
+}

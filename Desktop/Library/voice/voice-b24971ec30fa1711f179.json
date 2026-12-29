@@ -1,0 +1,34 @@
+{
+  "id": "voice-b24971ec30fa1711f179",
+  "text": "Tucked inside, a treasure map.",
+  "voice": "am_michael",
+  "direction": "warm",
+  "duration": 2.65,
+  "words": [
+    [
+      0.38,
+      0.52
+    ],
+    [
+      0.52,
+      1.06
+    ],
+    [
+      1.06,
+      1.4
+    ],
+    [
+      1.4,
+      1.64
+    ],
+    [
+      1.64,
+      2.12
+    ]
+  ],
+  "synced": true,
+  "warning": "",
+  "ttsProvider": "EasyVoice",
+  "sttModel": "whisper-large-v3-turbo",
+  "created": "2026-12-29T11:36:07.717Z"
+}

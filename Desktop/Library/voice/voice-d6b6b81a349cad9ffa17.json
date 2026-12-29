@@ -1,0 +1,70 @@
+{
+  "id": "voice-d6b6b81a349cad9ffa17",
+  "text": "The beacon fades into the night.",
+  "voice": "am_michael",
+  "direction": "warm",
+  "duration": 2.45,
+  "words": [
+    [
+      0.36,
+      0.46
+    ],
+    [
+      0.46,
+      0.74
+    ],
+    [
+      0.74,
+      1.24
+    ],
+    [
+      1.24,
+      1.46
+    ],
+    [
+      1.46,
+      1.6
+    ],
+    [
+      1.6,
+      1.86
+    ]
+  ],
+  "synced": true,
+  "heard": [
+    {
+      "word": "The",
+      "start": 0.36,
+      "end": 0.46
+    },
+    {
+      "word": "beacon",
+      "start": 0.46,
+      "end": 0.74
+    },
+    {
+      "word": "fades",
+      "start": 0.74,
+      "end": 1.24
+    },
+    {
+      "word": "into",
+      "start": 1.24,
+      "end": 1.46
+    },
+    {
+      "word": "the",
+      "start": 1.46,
+      "end": 1.6
+    },
+    {
+      "word": "night.",
+      "start": 1.6,
+      "end": 1.86
+    }
+  ],
+  "warning": "",
+  "ttsProvider": "EasyVoice",
+  "sttModel": "whisper-large-v3-turbo",
+  "created": "2026-12-29T11:49:45.737Z"
+}

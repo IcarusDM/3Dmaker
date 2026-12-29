@@ -1,0 +1,15 @@
+{
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^6.0.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.180.0"
+  },
+  "name": "falling-viewer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/flight.js --bundle --minify --outfile=src/viewer.bundle.js && python src/buildviewer.py",
+    "bake": "node src/bake.mjs",
+    "test": "python tests/reviewfall.py"
+  }
+}

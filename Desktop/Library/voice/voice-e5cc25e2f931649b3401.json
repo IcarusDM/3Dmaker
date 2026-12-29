@@ -1,0 +1,30 @@
+{
+  "id": "voice-e5cc25e2f931649b3401",
+  "text": "The sun was sinking.",
+  "voice": "af_heart",
+  "direction": "neutral",
+  "duration": 1.825,
+  "words": [
+    [
+      0.32,
+      0.42
+    ],
+    [
+      0.42,
+      0.62
+    ],
+    [
+      0.62,
+      0.82
+    ],
+    [
+      0.82,
+      1.4
+    ]
+  ],
+  "synced": true,
+  "warning": "",
+  "ttsProvider": "EasyVoice",
+  "sttModel": "whisper-large-v3-turbo",
+  "created": "2026-12-29T11:34:46.686Z"
+}

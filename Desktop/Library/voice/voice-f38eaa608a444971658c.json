@@ -1,0 +1,61 @@
+{
+  "id": "voice-f38eaa608a444971658c",
+  "text": "The harbor wakes at dawn.",
+  "voice": "am_michael",
+  "direction": "warm",
+  "duration": 2.35,
+  "words": [
+    [
+      0.36,
+      0.5
+    ],
+    [
+      0.5,
+      0.78
+    ],
+    [
+      0.78,
+      1.16
+    ],
+    [
+      1.16,
+      1.36
+    ],
+    [
+      1.36,
+      1.92
+    ]
+  ],
+  "synced": true,
+  "heard": [
+    {
+      "word": "The",
+      "start": 0.36,
+      "end": 0.5
+    },
+    {
+      "word": "harbor",
+      "start": 0.5,
+      "end": 0.78
+    },
+    {
+      "word": "wakes",
+      "start": 0.78,
+      "end": 1.16
+    },
+    {
+      "word": "at",
+      "start": 1.16,
+      "end": 1.36
+    },
+    {
+      "word": "dawn.",
+      "start": 1.36,
+      "end": 1.92
+    }
+  ],
+  "warning": "",
+  "ttsProvider": "EasyVoice",
+  "sttModel": "whisper-large-v3-turbo",
+  "created": "2026-12-29T11:49:19.615Z"
+}

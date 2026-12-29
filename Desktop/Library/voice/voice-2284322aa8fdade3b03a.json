@@ -1,0 +1,50 @@
+{
+  "id": "voice-2284322aa8fdade3b03a",
+  "text": "A campfire flickers at the edge of the woods.",
+  "voice": "am_michael",
+  "direction": "warm",
+  "duration": 3.375,
+  "words": [
+    [
+      0.38,
+      0.5
+    ],
+    [
+      0.5,
+      1.08
+    ],
+    [
+      1.08,
+      1.58
+    ],
+    [
+      1.58,
+      1.76
+    ],
+    [
+      1.76,
+      1.88
+    ],
+    [
+      1.88,
+      2.06
+    ],
+    [
+      2.06,
+      2.24
+    ],
+    [
+      2.24,
+      2.32
+    ],
+    [
+      2.32,
+      2.76
+    ]
+  ],
+  "synced": true,
+  "warning": "",
+  "ttsProvider": "EasyVoice",
+  "sttModel": "whisper-large-v3-turbo",
+  "created": "2026-12-29T11:36:03.990Z"
+}

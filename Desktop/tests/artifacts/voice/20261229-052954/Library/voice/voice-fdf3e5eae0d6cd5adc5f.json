@@ -1,0 +1,34 @@
+{
+  "id": "voice-fdf3e5eae0d6cd5adc5f",
+  "text": "The harbor wakes at dawn.",
+  "voice": "bm_daniel",
+  "direction": "warm",
+  "duration": 1.7,
+  "words": [
+    [
+      0,
+      0.25
+    ],
+    [
+      0.25,
+      1.16
+    ],
+    [
+      1.16,
+      1.41
+    ],
+    [
+      1.44,
+      1.69
+    ],
+    [
+      1.7,
+      1.7
+    ]
+  ],
+  "synced": true,
+  "warning": "",
+  "ttsProvider": "EasyVoice",
+  "sttModel": "whisper-large-v3-turbo",
+  "created": "2026-12-29T11:29:58.401Z"
+}

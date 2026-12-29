@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3DMaker · Studio</title>
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<header>
+<div class="brand"><svg width="32" height="33" viewBox="0 0 36 36"><path fill="#beadff" d="M18 1 34 10 18 19 2 10Z"/><path fill="#9275fa" d="M2 13 16.5 21.3V35L2 26.3Z"/><path fill="#6950cd" d="M19.5 21.3 34 13v13.3L19.5 35Z"/></svg>3DMaker</div>
+<i class=seam></i>
+<button id=project title="Project menu"><span id=name></span><i data-lucide=chevron-down></i></button>
+<div id=saved><i data-lucide=cloud-check></i><span>Saved locally</span></div>
+<div class=push></div>
+<button aria-label="Undo" title="Undo · Ctrl Z" id=undo><i data-lucide=undo-2></i></button><button aria-label="Redo" title="Redo · Ctrl Y" id=redo><i data-lucide=redo-2></i></button>
+<i class=seam></i>
+<button class=outline id=save><i data-lucide=save></i>Save project</button>
+<button class=primary id=export><i data-lucide=upload></i>Export video</button>
+</header>
+<main>
+<aside id=left>
+<nav id=sections></nav>
+<section id=side></section>
+<button id=director><i data-lucide=sparkles></i>Script to scene</button>
+</aside>
+<section id=middle>
+<div id=bar>
+<button id=camera><i data-lucide=video></i><span></span><i data-lucide=chevron-down></i></button>
+<i class=seam></i><button id=aspect title="Aspect ratio"><i data-lucide=rectangle-horizontal></i><span>16:9</span><i data-lucide=chevron-down></i></button>
+<div class=push></div>
+<button id=orbit title="Orbit scene · drag to inspect" aria-label="Orbit scene"><i data-lucide=orbit></i></button>
+<button id=safe title="Safe areas" aria-label="Safe areas"><i data-lucide=scan></i></button>
+<button id=maximize title="Expand preview" aria-label="Expand preview"><i data-lucide=maximize></i></button>
+</div>
+<div id=stage>
+<div id=frame><canvas id=view aria-label="3D camera preview"></canvas><canvas id=subtitles></canvas><div id=guides hidden></div></div>
+<span id=wait>Preparing the scene…</span>
+</div>
+<div id=transport>
+<div class=clock><b id=now>00:00.00</b><span>/</span><span id=end>00:16.00</span></div>
+<div id=player>
+<button id=back aria-label="Previous shot" title="Previous shot"><i data-lucide=skip-back></i></button>
+<button id=play aria-label="Play" title="Play · Space"><i data-lucide=play></i></button>
+<button id=next aria-label="Next shot" title="Next shot"><i data-lucide=skip-forward></i></button>
+</div>
+<div class=push></div>
+<button id=mute aria-label="Toggle sound" title="Toggle sound"></button>
+<button id=loop title="Loop playback" aria-label="Loop playback" class=on><i data-lucide=repeat-2></i></button>
+<button id=rate title="Playback speed">1×</button>
+</div>
+</section>
+<aside id=right>
+<h2><i data-lucide=sliders-horizontal></i> Inspector <span class=push></span><button id=closePanel title="Hide inspector" aria-label="Hide inspector"><i data-lucide=panel-right-close></i></button></h2>
+<nav id=tabs></nav>
+<section id=properties></section>
+</aside>
+<button id=openPanel hidden aria-label="Show inspector"><i data-lucide=panel-right-open></i></button>
+</main>
+<section id=timeline>
+<div class=titlebar>
+<strong><i data-lucide=panels-top-left></i>Timeline</strong>
+<i class=seam></i>
+<button id=scissors title="Split at playhead" aria-label="Split at playhead"><i data-lucide=scissors></i></button>
+<button id=copy title="Duplicate shot" aria-label="Duplicate shot"><i data-lucide=copy></i></button>
+<button id=remove title="Delete shot" aria-label="Delete shot"><i data-lucide=trash-2></i></button>
+<div class=push></div><span id=fps>24 FPS</span><i class=seam></i>
+<button id=shrink aria-label="Zoom out"><i data-lucide=minus></i></button><input id=scale type=range aria-label="Timeline zoom" value=100 min=100 max=400><button id=grow aria-label="Zoom in"><i data-lucide=plus></i></button>
+<button id=fit title="Fit timeline" aria-label="Fit timeline"><i data-lucide=fold-horizontal></i></button>
+</div>
+<div class=lanes><div id=labels></div><div id=scroller><div id=strip></div></div></div>
+</section>
+<div id=menu hidden></div><dialog id=modal></dialog><div id=toast role=status hidden></div>
+<input id=openFile type=file accept=".json,.maker" hidden>
+<input id=glb type=file accept=".glb" hidden>
+<script type="module" src="studio.js"></script>
+</body></html>

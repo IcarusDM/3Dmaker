@@ -1,0 +1,42 @@
+{
+  "id": "voice-649e5008696c425d7ebd",
+  "text": "And there it is, a treasure chest.",
+  "voice": "am_michael",
+  "direction": "warm",
+  "duration": 2.8,
+  "words": [
+    [
+      0.4,
+      0.52
+    ],
+    [
+      0.52,
+      0.68
+    ],
+    [
+      0.68,
+      0.9
+    ],
+    [
+      0.9,
+      1.32
+    ],
+    [
+      1.32,
+      1.42
+    ],
+    [
+      1.42,
+      1.72
+    ],
+    [
+      1.72,
+      2.34
+    ]
+  ],
+  "synced": true,
+  "warning": "",
+  "ttsProvider": "EasyVoice",
+  "sttModel": "whisper-large-v3-turbo",
+  "created": "2026-12-29T11:36:12.250Z"
+}

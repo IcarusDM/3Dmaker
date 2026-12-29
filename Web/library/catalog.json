@@ -1,0 +1,707 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "id": "model.launch-with-pilot.v1",
+      "type": "model",
+      "name": "Harbor launch and pilot",
+      "path": "models/launch-with-pilot.glb",
+      "preview": "previews/launch-with-pilot.png",
+      "sources": [
+        "Desktop/src/vessel.js#buildBoat",
+        "Desktop/tools/export-assets.js"
+      ],
+      "settings": {
+        "paint": "#c03927"
+      },
+      "recipe": {
+        "command": "python tools/export_assets.py"
+      },
+      "provenance": {
+        "origin": "Original procedural work from the 3DMaker prototype (AI-generated code; the project brief names Codex).",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      },
+      "bytes": 543672,
+      "sha256": "6ca8674f9613933add159329e943e0d6455625f9c00a7e67de97dafb43dbac36"
+    },
+    {
+      "id": "model.pilot-milo.v1",
+      "type": "model",
+      "name": "Milo, the pilot",
+      "path": "models/pilot-milo.glb",
+      "preview": "previews/pilot-milo.png",
+      "sources": [
+        "Desktop/src/vessel.js#buildBoat",
+        "Desktop/tools/export-assets.js"
+      ],
+      "settings": {
+        "pose": "seated at helm"
+      },
+      "recipe": {
+        "command": "python tools/export_assets.py"
+      },
+      "provenance": {
+        "origin": "Original procedural work from the 3DMaker prototype (AI-generated code; the project brief names Codex).",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      },
+      "bytes": 254088,
+      "sha256": "4b46118280342bc6f08b6a5cf005719032e212dfbeaa332f93d5cf3418e20b8f"
+    },
+    {
+      "id": "model.lighthouse.v1",
+      "type": "model",
+      "name": "Lighthouse and cottage",
+      "path": "models/lighthouse.glb",
+      "preview": "previews/lighthouse.png",
+      "sources": [
+        "Desktop/src/scenery.js#buildBeacon",
+        "Desktop/tools/export-assets.js"
+      ],
+      "settings": {},
+      "recipe": {
+        "command": "python tools/export_assets.py"
+      },
+      "provenance": {
+        "origin": "Original procedural work from the 3DMaker prototype (AI-generated code; the project brief names Codex).",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      },
+      "bytes": 166012,
+      "sha256": "2f622bcf1576aed9869b59eab5a50e36e3e603bfcb4bacd176e3bfa72dbd411f"
+    },
+    {
+      "id": "model.pine.v1",
+      "type": "model",
+      "name": "Low-poly pine",
+      "path": "models/pine.glb",
+      "preview": "previews/pine.png",
+      "sources": [
+        "Desktop/src/scenery.js#buildPine",
+        "Desktop/tools/export-assets.js"
+      ],
+      "settings": {
+        "seed": 27,
+        "height": 3
+      },
+      "recipe": {
+        "command": "python tools/export_assets.py"
+      },
+      "provenance": {
+        "origin": "Original procedural work from the 3DMaker prototype (AI-generated code; the project brief names Codex).",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      },
+      "bytes": 12256,
+      "sha256": "dd8589a50ded88eb74a74a8f9eda12cb8bddcfd29056413319aa57f292abe833"
+    },
+    {
+      "id": "model.channel-buoy.v1",
+      "type": "model",
+      "name": "Channel buoy (spinning lamp)",
+      "path": "models/channel-buoy.glb",
+      "preview": "previews/channel-buoy.png",
+      "sources": [
+        "Desktop/tools/make_buoy.py"
+      ],
+      "settings": {
+        "sides": 10,
+        "animation": "spin, 4 s loop"
+      },
+      "recipe": {
+        "command": "python tools/make_buoy.py"
+      },
+      "provenance": {
+        "origin": "Original work generated with Claude Code.",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      },
+      "bytes": 13064,
+      "sha256": "ffd1ee6e4e56335a8cae397682381feea1c38ab741895439dc8b3ea28bf75e7b"
+    },
+    {
+      "id": "model.traffic-van.v1",
+      "type": "model",
+      "name": "Delivery van with driver",
+      "path": "models/traffic-van.glb",
+      "preview": "previews/traffic-van.png",
+      "sources": [
+        "Desktop/src/vehicles.js#garage",
+        "Desktop/tools/export-assets.js"
+      ],
+      "settings": {
+        "paint": "#22b3ad"
+      },
+      "recipe": {
+        "command": "python tools/export_assets.py traffic-van"
+      },
+      "provenance": {
+        "origin": "Original work generated with Claude Code.",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      },
+      "bytes": 176220,
+      "sha256": "465ac87f9541b807537846da920ae813a55d3801c9a2a7cc351aeeecda257eef"
+    },
+    {
+      "id": "model.traffic-pickup.v1",
+      "type": "model",
+      "name": "Pickup truck",
+      "path": "models/traffic-pickup.glb",
+      "preview": "previews/traffic-pickup.png",
+      "sources": [
+        "Desktop/src/vehicles.js#garage",
+        "Desktop/tools/export-assets.js"
+      ],
+      "settings": {
+        "paint": "#e2a12f"
+      },
+      "recipe": {
+        "command": "python tools/export_assets.py traffic-pickup"
+      },
+      "provenance": {
+        "origin": "Original work generated with Claude Code.",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      },
+      "bytes": 168048,
+      "sha256": "db0264a876e6b275031794115624da3ab4a19f0bb7e31514c8f0d54dda77c849"
+    },
+    {
+      "id": "model.traffic-sedan.v1",
+      "type": "model",
+      "name": "Sedan",
+      "path": "models/traffic-sedan.glb",
+      "preview": "previews/traffic-sedan.png",
+      "sources": [
+        "Desktop/src/vehicles.js#garage",
+        "Desktop/tools/export-assets.js"
+      ],
+      "settings": {
+        "paint": "#c94b3c"
+      },
+      "recipe": {
+        "command": "python tools/export_assets.py traffic-sedan"
+      },
+      "provenance": {
+        "origin": "Original work generated with Claude Code.",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      },
+      "bytes": 164676,
+      "sha256": "6a3484f6352ff42c2917ab2ed37c56f2c3845d4b285b1f971d4fb6f3888206e3"
+    },
+    {
+      "id": "model.traffic-bus.v1",
+      "type": "model",
+      "name": "Country bus",
+      "path": "models/traffic-bus.glb",
+      "preview": "previews/traffic-bus.png",
+      "sources": [
+        "Desktop/src/vehicles.js#garage",
+        "Desktop/tools/export-assets.js"
+      ],
+      "settings": {
+        "paint": "#376ea8"
+      },
+      "recipe": {
+        "command": "python tools/export_assets.py traffic-bus"
+      },
+      "provenance": {
+        "origin": "Original work generated with Claude Code.",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      },
+      "bytes": 170416,
+      "sha256": "2c7c54f74c17f52ad1237efe52de9ec9aa344392e99caff057fe5e45d49ab80e"
+    },
+    {
+      "id": "model.traffic-truck.v1",
+      "type": "model",
+      "name": "Box truck",
+      "path": "models/traffic-truck.glb",
+      "preview": "previews/traffic-truck.png",
+      "sources": [
+        "Desktop/src/vehicles.js#garage",
+        "Desktop/tools/export-assets.js"
+      ],
+      "settings": {
+        "paint": "#8a4d78"
+      },
+      "recipe": {
+        "command": "python tools/export_assets.py traffic-truck"
+      },
+      "provenance": {
+        "origin": "Original work generated with Claude Code.",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      },
+      "bytes": 240168,
+      "sha256": "f7a3e9cfa9a290556b9e680dbf0159f61ba370fedd3f4588b9b7a0df3fc09802"
+    },
+    {
+      "id": "model.traffic-tractor.v1",
+      "type": "model",
+      "name": "Tractor",
+      "path": "models/traffic-tractor.glb",
+      "preview": "previews/traffic-tractor.png",
+      "sources": [
+        "Desktop/src/vehicles.js#garage",
+        "Desktop/tools/export-assets.js"
+      ],
+      "settings": {
+        "paint": "#3f7d5c"
+      },
+      "recipe": {
+        "command": "python tools/export_assets.py traffic-tractor"
+      },
+      "provenance": {
+        "origin": "Original work generated with Claude Code.",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      },
+      "bytes": 174672,
+      "sha256": "13db4b7c3deb959f6eaf6c53e900e20f782e30cc6a4c5adbfbf6eb3d97c5ba49"
+    },
+    {
+      "id": "model.farmhouse.v1",
+      "type": "model",
+      "name": "Farmhouse with porch",
+      "path": "models/farmhouse.glb",
+      "preview": "previews/farmhouse.png",
+      "sources": [
+        "Desktop/src/vehicles.js#buildHouse",
+        "Desktop/tools/export-assets.js"
+      ],
+      "settings": {},
+      "recipe": {
+        "command": "python tools/export_assets.py farmhouse"
+      },
+      "provenance": {
+        "origin": "Original work generated with Claude Code.",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      },
+      "bytes": 33140,
+      "sha256": "e3f6d79464f735b2f2a3a0fde31ae7df7987e5ac460e64e29a4dfffcf9158590"
+    },
+    {
+      "id": "template.orchard-shortcut.v1",
+      "type": "template",
+      "name": "The Orchard Shortcut (traffic)",
+      "path": "traffic.json",
+      "sources": [
+        "Web/library/scripts/orchard-shortcut.txt",
+        "Desktop/src/director.js#compile"
+      ],
+      "settings": {
+        "scene": "traffic",
+        "aspect": "16:9",
+        "seed": 41
+      },
+      "recipe": {
+        "planner": "local rule-based traffic planner, then title card, callout and sunset ending added"
+      },
+      "provenance": {
+        "origin": "Original work generated with Claude Code.",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      },
+      "bytes": 5385,
+      "sha256": "77c6fdcb8336f889df025d7bc149260d6de642c01220be3168fd5fd1f2626e2b"
+    },
+    {
+      "id": "script.orchard-shortcut.v1",
+      "type": "script",
+      "name": "Orchard Shortcut script",
+      "path": "scripts/orchard-shortcut.txt",
+      "sources": [
+        "Web/library/scripts/orchard-shortcut.txt"
+      ],
+      "settings": {
+        "scene": "traffic",
+        "format": "one shot per line, optional [Camera] cue"
+      },
+      "provenance": {
+        "origin": "Original work generated with Claude Code.",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      },
+      "bytes": 420,
+      "sha256": "967f22925d918ed2350ce34ee50df39f3c22776a9cc6f2f4858f6e026d7a214a"
+    },
+    {
+      "id": "environment.road-map.v1",
+      "type": "environment",
+      "name": "Seeded countryside road map (highway, shortcut, fields, village)",
+      "sources": [
+        "Desktop/src/roadmap.js#roadMap",
+        "Desktop/src/traffic.js#landscape"
+      ],
+      "settings": {
+        "seed": "project.seed",
+        "trees": "0-3"
+      },
+      "provenance": {
+        "origin": "Original work generated with Claude Code.",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      }
+    },
+    {
+      "id": "animation.traffic.v1",
+      "type": "animation",
+      "name": "Route following, queued and oncoming traffic, turning wheels",
+      "sources": [
+        "Desktop/src/traffic.js#newTrafficStage"
+      ],
+      "settings": {
+        "driver": "shot.at, shot.travel, time"
+      },
+      "provenance": {
+        "origin": "Original work generated with Claude Code.",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      }
+    },
+    {
+      "id": "effect.route-highlight.v1",
+      "type": "effect",
+      "name": "Drawn-in route highlight and map pins",
+      "sources": [
+        "Desktop/src/traffic.js#newTrafficStage"
+      ],
+      "settings": {
+        "camera": "Route map",
+        "field": "shot.route"
+      },
+      "provenance": {
+        "origin": "Original work generated with Claude Code.",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      }
+    },
+    {
+      "id": "audio.road-soundscape.v1",
+      "type": "sound",
+      "name": "Synthesized road noise, engine, horns, gravel and birds",
+      "sources": [
+        "Desktop/src/output.js#roadAudio"
+      ],
+      "settings": {
+        "seed": "project.seed+2",
+        "exportRate": 48000
+      },
+      "provenance": {
+        "origin": "Original work generated with Claude Code.",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      }
+    },
+    {
+      "id": "template.last-crossing.v1",
+      "type": "template",
+      "name": "The Last Crossing",
+      "path": "harbor.json",
+      "sources": [
+        "Web/library/harbor.json"
+      ],
+      "settings": {
+        "aspect": "16:9",
+        "seed": 27
+      },
+      "provenance": {
+        "origin": "Original procedural work from the 3DMaker prototype (AI-generated code; the project brief names Codex).",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      },
+      "bytes": 2367,
+      "sha256": "21130ee4ed16e8fd7de29d391fac5dda4d84d1716a73f55119793e3e333345e8"
+    },
+    {
+      "id": "template.dawn-crossing.v1",
+      "type": "template",
+      "name": "Dawn Crossing (with overlays)",
+      "path": "templates/dawn-crossing.json",
+      "sources": [
+        "Web/library/scripts/dawn-crossing.txt",
+        "Desktop/src/director.js#compile"
+      ],
+      "settings": {
+        "lighting": "Daylight",
+        "aspect": "16:9"
+      },
+      "recipe": {
+        "planner": "local rule-based shot planner, then title card and callout added"
+      },
+      "provenance": {
+        "origin": "Original work generated with Claude Code.",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      },
+      "bytes": 3897,
+      "sha256": "bb75bc45dd697359c69af930fceeb66de5440ab2fe7627c1313fb2d7d7a74265"
+    },
+    {
+      "id": "script.dawn-crossing.v1",
+      "type": "script",
+      "name": "Dawn Crossing script",
+      "path": "scripts/dawn-crossing.txt",
+      "sources": [
+        "Web/library/scripts/dawn-crossing.txt"
+      ],
+      "settings": {
+        "format": "one shot per line, optional [Camera] cue"
+      },
+      "provenance": {
+        "origin": "Original work generated with Claude Code.",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      },
+      "bytes": 205,
+      "sha256": "ae1a21e41f2419fba0f837a5302bebac5ab88d825a1b41c58ba44678af4ee244"
+    },
+    {
+      "id": "environment.alpine-harbor.v1",
+      "type": "environment",
+      "name": "Alpine harbor shoreline",
+      "sources": [
+        "Desktop/src/scenery.js#buildLand"
+      ],
+      "settings": {
+        "seed": "project.seed",
+        "trees": "0-3"
+      },
+      "provenance": {
+        "origin": "Original procedural work from the 3DMaker prototype (AI-generated code; the project brief names Codex).",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      }
+    },
+    {
+      "id": "material.sky-and-water.v1",
+      "type": "texture",
+      "name": "Procedural sky and water shader (no image textures)",
+      "sources": [
+        "Desktop/src/stage.js#atmosphere",
+        "Desktop/src/scenery.js#palettes"
+      ],
+      "settings": {
+        "palettes": [
+          "Sunset",
+          "Daylight",
+          "Moonlight"
+        ]
+      },
+      "provenance": {
+        "origin": "Original procedural work from the 3DMaker prototype (AI-generated code; the project brief names Codex).",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      }
+    },
+    {
+      "id": "effect.waterline-cutaway.v1",
+      "type": "effect",
+      "name": "Underwater cutaway and flow arrows",
+      "sources": [
+        "Desktop/src/stage.js#newStage"
+      ],
+      "settings": {
+        "camera": "Below water"
+      },
+      "provenance": {
+        "origin": "Original procedural work from the 3DMaker prototype (AI-generated code; the project brief names Codex).",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      }
+    },
+    {
+      "id": "animation.boat-crossing.v1",
+      "type": "animation",
+      "name": "Boat bob, pilot head, flag, rudder, wake and birds",
+      "sources": [
+        "Desktop/src/stage.js#newStage"
+      ],
+      "settings": {
+        "driver": "time in seconds",
+        "wind": "0-3"
+      },
+      "provenance": {
+        "origin": "Original procedural work from the 3DMaker prototype (AI-generated code; the project brief names Codex).",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      }
+    },
+    {
+      "id": "effect.word-captions.v1",
+      "type": "effect",
+      "name": "Word-highlight captions",
+      "sources": [
+        "Desktop/src/editor.js#drawCaption"
+      ],
+      "settings": {
+        "emphasis": "#ffda69"
+      },
+      "provenance": {
+        "origin": "Original procedural work from the 3DMaker prototype (AI-generated code; the project brief names Codex).",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      }
+    },
+    {
+      "id": "effect.title-card.v1",
+      "type": "effect",
+      "name": "Animated title card",
+      "sources": [
+        "Desktop/src/overlays.js#drawTitleCard"
+      ],
+      "settings": {
+        "field": "shot.title"
+      },
+      "provenance": {
+        "origin": "Original work generated with Claude Code.",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      }
+    },
+    {
+      "id": "effect.callout-arrow.v1",
+      "type": "effect",
+      "name": "Explanatory callout arrow",
+      "sources": [
+        "Desktop/src/overlays.js#drawCallout"
+      ],
+      "settings": {
+        "fields": [
+          "shot.callout",
+          "shot.calloutX",
+          "shot.calloutY"
+        ]
+      },
+      "provenance": {
+        "origin": "Original work generated with Claude Code.",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      }
+    },
+    {
+      "id": "audio.harbor-soundscape.v1",
+      "type": "sound",
+      "name": "Synthesized water, wind, motor, birds and bubbles",
+      "sources": [
+        "Desktop/src/output.js#makeAudio"
+      ],
+      "settings": {
+        "seed": "project.seed+1",
+        "exportRate": 48000
+      },
+      "provenance": {
+        "origin": "Original work generated with Claude Code.",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      }
+    },
+    {
+      "id": "voice.easyvoice-pipeline.v1",
+      "type": "sound",
+      "name": "EasyVoice voiceover with Groq word-timed captions",
+      "sources": [
+        "Desktop/voice.mjs",
+        "Desktop/apikeys.mjs",
+        "Desktop/src/voice.js",
+        "Desktop/tests/voice_e2e.py"
+      ],
+      "settings": {
+        "tts": "easyvoice.ae kokoro-82m",
+        "stt": "whisper-large-v3-turbo"
+      },
+      "provenance": {
+        "origin": "Original work generated with Claude Code.",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      }
+    },
+    {
+      "id": "writer.groq-script.v1",
+      "type": "template",
+      "name": "Groq script writer",
+      "sources": [
+        "Desktop/writer.mjs"
+      ],
+      "settings": {
+        "model": "openai/gpt-oss-120b"
+      },
+      "provenance": {
+        "origin": "Original work generated with Claude Code.",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      }
+    },
+    {
+      "id": "environment.model-set.v1",
+      "type": "environment",
+      "name": "Model set: forest clearing built from the script",
+      "sources": [
+        "Desktop/src/setstage.js",
+        "Web/library/set.json"
+      ],
+      "settings": {
+        "spots": 8
+      },
+      "provenance": {
+        "origin": "Original work generated with Claude Code.",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      }
+    },
+    {
+      "id": "integration.grab3d.v1",
+      "type": "effect",
+      "name": "Grab3D CC0 model search, download and props",
+      "sources": [
+        "Desktop/grab3d.mjs",
+        "Desktop/src/props.js",
+        "Desktop/tests/grab3d_e2e.py"
+      ],
+      "settings": {
+        "source": "https://grab3d.com/api/v1/"
+      },
+      "provenance": {
+        "origin": "Original work generated with Claude Code.",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      }
+    },
+    {
+      "id": "scene.stage-check.v1",
+      "type": "test-scene",
+      "name": "Camera angle test scene",
+      "sources": [
+        "Desktop/tests/checkscene.js",
+        "Desktop/tests/screen.py"
+      ],
+      "settings": {},
+      "provenance": {
+        "origin": "Original procedural work from the 3DMaker prototype (AI-generated code; the project brief names Codex).",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      }
+    },
+    {
+      "id": "scene.e2e.v1",
+      "type": "test-scene",
+      "name": "End-to-end editor test and its kept outputs",
+      "sources": [
+        "Desktop/tests/e2e.py",
+        "Desktop/tests/artifacts"
+      ],
+      "settings": {},
+      "provenance": {
+        "origin": "Original work generated with Claude Code.",
+        "thirdPartyContent": "none",
+        "recorded": "2026-12-29"
+      }
+    }
+  ]
+}

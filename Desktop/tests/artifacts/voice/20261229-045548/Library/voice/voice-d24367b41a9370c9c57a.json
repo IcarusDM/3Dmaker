@@ -1,0 +1,35 @@
+{
+  "id": "voice-d24367b41a9370c9c57a",
+  "text": "The harbor wakes at dawn.",
+  "voice": "troy",
+  "direction": "cheerful",
+  "duration": 1.7,
+  "words": [
+    [
+      0,
+      0.25
+    ],
+    [
+      0.25,
+      1.16
+    ],
+    [
+      1.16,
+      1.41
+    ],
+    [
+      1.44,
+      1.69
+    ],
+    [
+      1.7,
+      1.7
+    ]
+  ],
+  "synced": true,
+  "warning": "",
+  "ttsModel": "canopylabs/orpheus-v1-english",
+  "sttModel": "whisper-large-v3-turbo",
+  "provider": "Groq",
+  "created": "2026-12-29T10:55:52.271Z"
+}

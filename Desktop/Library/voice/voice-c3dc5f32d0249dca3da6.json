@@ -1,0 +1,70 @@
+{
+  "id": "voice-c3dc5f32d0249dca3da6",
+  "text": "Their route bends around the island.",
+  "voice": "am_michael",
+  "direction": "warm",
+  "duration": 2.775,
+  "words": [
+    [
+      0.38,
+      0.5
+    ],
+    [
+      0.5,
+      0.82
+    ],
+    [
+      0.82,
+      1.14
+    ],
+    [
+      1.14,
+      1.46
+    ],
+    [
+      1.46,
+      1.66
+    ],
+    [
+      1.66,
+      2.04
+    ]
+  ],
+  "synced": true,
+  "heard": [
+    {
+      "word": "Their",
+      "start": 0.38,
+      "end": 0.5
+    },
+    {
+      "word": "root",
+      "start": 0.5,
+      "end": 0.82
+    },
+    {
+      "word": "bends",
+      "start": 0.82,
+      "end": 1.14
+    },
+    {
+      "word": "around",
+      "start": 1.14,
+      "end": 1.46
+    },
+    {
+      "word": "the",
+      "start": 1.46,
+      "end": 1.66
+    },
+    {
+      "word": "island.",
+      "start": 1.66,
+      "end": 2.04
+    }
+  ],
+  "warning": "",
+  "ttsProvider": "EasyVoice",
+  "sttModel": "whisper-large-v3-turbo",
+  "created": "2026-12-29T11:49:39.505Z"
+}

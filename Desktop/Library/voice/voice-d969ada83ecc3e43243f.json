@@ -1,0 +1,30 @@
+{
+  "id": "voice-d969ada83ecc3e43243f",
+  "text": "Milo steered for shore.",
+  "voice": "af_heart",
+  "direction": "neutral",
+  "duration": 1.975,
+  "words": [
+    [
+      0.32,
+      0.64
+    ],
+    [
+      0.64,
+      0.9
+    ],
+    [
+      0.9,
+      1.12
+    ],
+    [
+      1.12,
+      1.56
+    ]
+  ],
+  "synced": true,
+  "warning": "",
+  "ttsProvider": "EasyVoice",
+  "sttModel": "whisper-large-v3-turbo",
+  "created": "2026-12-29T11:34:48.537Z"
+}
