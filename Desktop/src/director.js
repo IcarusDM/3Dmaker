@@ -29,7 +29,7 @@ function parseLine(text,cameras){
   return {line,camera}
 }
 const titleOf=(line,fallback)=>line.replace(/^\[.*?\]\s*/,'').split(' ').slice(0,6).join(' ').slice(0,55)||fallback
-const readingTime=line=>Math.min(14,Math.max(2.5,Math.round((1+line.split(/\s+/).length*.4)*2)/2))
+export const readingTime=line=>Math.min(14,Math.max(2.5,Math.round((1+line.split(/\s+/).length*.4)*2)/2))
 // Rule-based traffic planner (keywords, not AI): picks cameras and moves the hero vehicle along the route.
 function compileTraffic(script,preset,ratio,lighting){
   const lines=scriptLines(script),p=structuredClone(preset)
@@ -123,6 +123,16 @@ export function compile(script,preset,ratio,lighting){
   return p
 }
 
+// Who to credit for the downloaded assets a project actually uses.
+export function credits(p){
+  const used=new Set([...p.shots.flatMap(s=>[s.prop,...(s.cast??[])]),...Object.values(p.kit??{}).map(m=>m?.id)])
+  const assets=[...Object.entries(p.props??{}).filter(([id])=>used.has(id)).map(([,a])=>a),
+    ...(p.texture?[p.texture]:[]),...(p.model&&p.shots.some(s=>s.subject==='Imported')?[p.model]:[])].filter(a=>a.license)
+  const lines=assets.map(a=>'"'+a.name+'"'+(a.author?' by '+a.author:'')+' · '+a.license+(a.licenseUrl?' ('+a.licenseUrl+')':'')+(a.source?' · '+a.source:''))
+  if(assets.some(a=>a.source?.includes('sketchfab.com')))lines.push('Downloadable models provided by Sketchfab (https://sketchfab.com).')
+  if(assets.some(a=>a.source?.includes('polyhaven.com')))lines.push('Powered by Poly Haven (https://polyhaven.com).')
+  return [...new Set(lines)]
+}
 export function validate(p){
   if(p?.version!==1||typeof p.title!=='string'||!['16:9','9:16','1:1'].includes(p.aspect)||!Number.isInteger(p.seed)||![0,1,2,3].includes(p.trees)||!Array.isArray(p.shots)||!p.shots.length||p.shots.length>20)throw Error('Invalid 3DMaker project.')
   // Project files are untrusted: the model is fetched, so only inline data is allowed.

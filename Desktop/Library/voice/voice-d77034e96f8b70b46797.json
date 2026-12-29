@@ -1,0 +1,97 @@
+{
+  "id": "voice-d77034e96f8b70b46797",
+  "text": "All items gather, promising a joyful birthday surprise here.",
+  "voice": "af_bella",
+  "direction": "neutral",
+  "duration": 4.575,
+  "words": [
+    [
+      0.42,
+      0.58
+    ],
+    [
+      0.58,
+      0.96
+    ],
+    [
+      0.96,
+      1.6
+    ],
+    [
+      1.6,
+      2.1
+    ],
+    [
+      2.1,
+      2.32
+    ],
+    [
+      2.32,
+      2.62
+    ],
+    [
+      2.62,
+      3.06
+    ],
+    [
+      3.06,
+      3.52
+    ],
+    [
+      3.52,
+      4.4
+    ]
+  ],
+  "synced": true,
+  "heard": [
+    {
+      "word": "All",
+      "start": 0.42,
+      "end": 0.58
+    },
+    {
+      "word": "items",
+      "start": 0.58,
+      "end": 0.96
+    },
+    {
+      "word": "gather,",
+      "start": 0.96,
+      "end": 1.6
+    },
+    {
+      "word": "promising",
+      "start": 1.6,
+      "end": 2.1
+    },
+    {
+      "word": "a",
+      "start": 2.1,
+      "end": 2.32
+    },
+    {
+      "word": "joyful",
+      "start": 2.32,
+      "end": 2.62
+    },
+    {
+      "word": "birthday",
+      "start": 2.62,
+      "end": 3.06
+    },
+    {
+      "word": "surprise",
+      "start": 3.06,
+      "end": 3.52
+    },
+    {
+      "word": "here.",
+      "start": 3.52,
+      "end": 4.4
+    }
+  ],
+  "warning": "",
+  "ttsProvider": "EasyVoice",
+  "sttModel": "whisper-large-v3-turbo",
+  "created": "2026-12-29T13:09:31.510Z"
+}

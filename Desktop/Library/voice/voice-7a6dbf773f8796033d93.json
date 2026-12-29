@@ -1,0 +1,97 @@
+{
+  "id": "voice-7a6dbf773f8796033d93",
+  "text": "Evening settles, clearing holds quiet stories beneath fading glow.",
+  "voice": "bm_daniel",
+  "direction": "neutral",
+  "duration": 4.425,
+  "words": [
+    [
+      0.26,
+      0.6
+    ],
+    [
+      0.6,
+      1.14
+    ],
+    [
+      1.14,
+      1.42
+    ],
+    [
+      1.42,
+      1.78
+    ],
+    [
+      1.78,
+      2.14
+    ],
+    [
+      2.14,
+      2.62
+    ],
+    [
+      2.62,
+      3
+    ],
+    [
+      3,
+      3.38
+    ],
+    [
+      3.38,
+      3.98
+    ]
+  ],
+  "synced": true,
+  "heard": [
+    {
+      "word": "Evening",
+      "start": 0.26,
+      "end": 0.6
+    },
+    {
+      "word": "settles,",
+      "start": 0.6,
+      "end": 1.14
+    },
+    {
+      "word": "clearing",
+      "start": 1.14,
+      "end": 1.42
+    },
+    {
+      "word": "holds",
+      "start": 1.42,
+      "end": 1.78
+    },
+    {
+      "word": "quiet",
+      "start": 1.78,
+      "end": 2.14
+    },
+    {
+      "word": "stories",
+      "start": 2.14,
+      "end": 2.62
+    },
+    {
+      "word": "beneath",
+      "start": 2.62,
+      "end": 3
+    },
+    {
+      "word": "fading",
+      "start": 3,
+      "end": 3.38
+    },
+    {
+      "word": "glow.",
+      "start": 3.38,
+      "end": 3.98
+    }
+  ],
+  "warning": "",
+  "ttsProvider": "EasyVoice",
+  "sttModel": "whisper-large-v3-turbo",
+  "created": "2026-12-29T13:04:22.972Z"
+}

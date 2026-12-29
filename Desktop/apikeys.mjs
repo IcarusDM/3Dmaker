@@ -33,7 +33,10 @@ export async function request(service,route,init){
     const wait=Number(res.headers.get('retry-after'))
     // Short rate-limit waits are retried; daily limits are reported.
     if(res.status===429&&attempt<3&&wait>0&&wait<=65){await new Promise(ok=>setTimeout(ok,wait*1000));continue}
-    const detail=await res.json().then(j=>j.error?.message??j.error??j.message,()=>'')
-    throw new ApiError(res.status===429?429:502,service.name+' '+res.status+': '+String(detail||res.statusText).slice(0,300))
+    const body=await res.json().catch(()=>({}))
+    const detail=body.error?.message??body.error??body.message??''
+    // upstream, code and failed (what a model wrote before the service rejected it) help the caller recover.
+    throw Object.assign(new ApiError(res.status===429?429:502,service.name+' '+res.status+': '+String(detail||res.statusText).slice(0,300)),
+      {upstream:res.status,code:body.error?.code??'',failed:body.error?.failed_generation})
   }
 }

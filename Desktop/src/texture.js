@@ -5,7 +5,7 @@ export async function applyTexture(material,dataUrl,repeat){
   map.wrapS=map.wrapT=T.RepeatWrapping
   map.repeat.set(repeat,repeat)
   map.colorSpace=T.SRGBColorSpace
-  map.anisotropy=4
+  map.anisotropy=16
   material.map=map
   material.needsUpdate=true
 }

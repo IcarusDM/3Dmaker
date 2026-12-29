@@ -1,0 +1,97 @@
+{
+  "id": "voice-9e9452b0b0d12028fd79",
+  "text": "A friendly dog watches, ears perked at festive scene.",
+  "voice": "af_bella",
+  "direction": "neutral",
+  "duration": 4.025,
+  "words": [
+    [
+      0.4,
+      0.48
+    ],
+    [
+      0.48,
+      0.78
+    ],
+    [
+      0.78,
+      1.1
+    ],
+    [
+      1.1,
+      1.76
+    ],
+    [
+      1.76,
+      2.22
+    ],
+    [
+      2.22,
+      2.5
+    ],
+    [
+      2.5,
+      2.7
+    ],
+    [
+      2.7,
+      3
+    ],
+    [
+      3,
+      3.88
+    ]
+  ],
+  "synced": true,
+  "heard": [
+    {
+      "word": "A",
+      "start": 0.4,
+      "end": 0.48
+    },
+    {
+      "word": "friendly",
+      "start": 0.48,
+      "end": 0.78
+    },
+    {
+      "word": "dog",
+      "start": 0.78,
+      "end": 1.1
+    },
+    {
+      "word": "watches,",
+      "start": 1.1,
+      "end": 1.76
+    },
+    {
+      "word": "ears",
+      "start": 1.76,
+      "end": 2.22
+    },
+    {
+      "word": "perked",
+      "start": 2.22,
+      "end": 2.5
+    },
+    {
+      "word": "at",
+      "start": 2.5,
+      "end": 2.7
+    },
+    {
+      "word": "festive",
+      "start": 2.7,
+      "end": 3
+    },
+    {
+      "word": "scene.",
+      "start": 3,
+      "end": 3.88
+    }
+  ],
+  "warning": "",
+  "ttsProvider": "EasyVoice",
+  "sttModel": "whisper-large-v3-turbo",
+  "created": "2026-12-29T13:09:28.435Z"
+}

@@ -1,0 +1,97 @@
+{
+  "id": "voice-a97cd6d2c9c4c72828d8",
+  "text": "Sunset bathes clearing, unveiling a canvas tent beside chest.",
+  "voice": "bm_daniel",
+  "direction": "neutral",
+  "duration": 4.625,
+  "words": [
+    [
+      0.26,
+      0.68
+    ],
+    [
+      0.68,
+      1.1
+    ],
+    [
+      1.1,
+      1.84
+    ],
+    [
+      1.84,
+      2.26
+    ],
+    [
+      2.26,
+      2.44
+    ],
+    [
+      2.44,
+      2.76
+    ],
+    [
+      2.76,
+      3.06
+    ],
+    [
+      3.06,
+      3.52
+    ],
+    [
+      3.52,
+      4.14
+    ]
+  ],
+  "synced": true,
+  "heard": [
+    {
+      "word": "Sunset",
+      "start": 0.26,
+      "end": 0.68
+    },
+    {
+      "word": "bathes",
+      "start": 0.68,
+      "end": 1.1
+    },
+    {
+      "word": "clearing,",
+      "start": 1.1,
+      "end": 1.84
+    },
+    {
+      "word": "unveiling",
+      "start": 1.84,
+      "end": 2.26
+    },
+    {
+      "word": "a",
+      "start": 2.26,
+      "end": 2.44
+    },
+    {
+      "word": "canvas",
+      "start": 2.44,
+      "end": 2.76
+    },
+    {
+      "word": "tent",
+      "start": 2.76,
+      "end": 3.06
+    },
+    {
+      "word": "beside",
+      "start": 3.06,
+      "end": 3.52
+    },
+    {
+      "word": "chest.",
+      "start": 3.52,
+      "end": 4.14
+    }
+  ],
+  "warning": "",
+  "ttsProvider": "EasyVoice",
+  "sttModel": "whisper-large-v3-turbo",
+  "created": "2026-12-29T13:04:11.908Z"
+}

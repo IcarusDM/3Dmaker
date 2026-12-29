@@ -1,0 +1,87 @@
+// The test-mode command list, shared by the command line (help), the server (scheduling) and the docs.
+// kind: 'server' is answered without the page; 'alone' runs with nothing else running (it takes over the
+// page or replaces the project); the rest may run side by side, one per agent.
+const list=(group,kind,rows)=>rows.map(([name,usage,about])=>({group,kind,name,usage,about}))
+
+export const COMMANDS=[
+  ...list('Session','server',[
+    ['state','state','Latest project state, queue and agents (answers even while an export runs)'],
+    ['signals','signals [--since n] [--follow]','Events: commands, messages, progress steps, changes, errors'],
+    ['agents','agents [--release name]','Agents in this session (at most 4); --release frees a place'],
+  ]),
+  ...list('Project','alone',[
+    ['new','new [title] [--scene set|harbor|traffic] [--aspect 16:9|9:16|1:1]','New one-shot project'],
+    ['example','example <harbor|traffic|set>','Load a built-in starter project'],
+    ['open','open <saved title or file.maker>','Open a saved project from Desktop/Projects, or a file'],
+    ['preset','preset <name>','Open a generated preset from Desktop/Library/presets'],
+    ['template','template <catalog id>','Load a template or saved model from the asset catalog'],
+    ['undo','undo [count]','Undo'],
+    ['redo','redo [count]','Redo'],
+  ]),
+  ...list('Project','',[
+    ['projects','projects','List saved projects'],
+    ['presets','presets','List generated presets'],
+    ['catalog','catalog','List templates, models and shot presets'],
+    ['rename','rename <title>','Rename the project'],
+    ['save','save','Save to Desktop/Projects'],
+    ['dump','dump [--out file.maker]','Full project JSON'],
+    ['credits','credits','Asset credits of the project'],
+    ['aspect','aspect <16:9|9:16|1:1>','Format'],
+  ]),
+  ...list('Shots','',[
+    ['select','select <shot>','Show a shot (shot = number, id, or omitted for the current one)'],
+    ['add-shot','add-shot [--name n] [--camera c] [--line text] [--duration s] [--after shot]','Add a shot'],
+    ['delete','delete [shot]','Delete a shot'],
+    ['move','move <from> <to>','Reorder'],
+    ['duplicate','duplicate [shot]','Duplicate a shot'],
+    ['split','split [shot] [--at seconds]','Split a shot (default: in the middle)'],
+    ['set','set [shot] key=value ...','Any shot setting: line, duration, camera, light, zoom, pan, tilt, title, ...'],
+    ['line','line <shot> <text>','Change a caption line'],
+    ['camera','camera <preset> [--shot n]','Camera preset (Wide, Push in, Close-up, ...)'],
+    ['reset-camera','reset-camera [--shot n]','Reset orbit, height, dolly and zoom'],
+    ['light','light <Daylight|Sunset|Moonlight> [--shot n]','Lighting'],
+    ['title','title <text> [--shot n]','Title card (empty text removes it)'],
+    ['callout','callout <text> [--x 0..1] [--y 0..1] [--shot n]','Callout arrow (empty text removes it)'],
+    ['captions','captions <on|off> [--shot n]','Captions on all shots, or one'],
+    ['caption-style','caption-style [--shot n] [--color #rrggbb]','Apply one shot\'s caption style to all shots'],
+    ['shot-preset','shot-preset <label> [--shot n]','Restage a shot with a preset from the Assets list'],
+    ['sound','sound <on|off>','Project sound flag (test mode never plays or exports audio)'],
+    ['trees','trees <Bare|Sparse|Natural|Dense>','Pines'],
+    ['regen','regen [--seed n]','Regrow the forest / rebuild shoreline / new map'],
+  ]),
+  ...list('Script','alone',[
+    ['script','script --file lines.txt [--scene set|harbor|traffic] [--light x] [--aspect x] [--models none|grab3d|high]','Script to scene: one line per shot, "[Camera] words"'],
+  ]),
+  ...list('Models','',[
+    ['search','search <words> [--source grab3d|sketchfab|shep-model|shep-texture|grab3d-texture|polyhaven-texture]','Search; results also appear under Assets'],
+    ['add','add <model id> [--source s] [--shot n]','Add a model to a shot (in a set: from that shot on)'],
+    ['use','use <model id> [--source s] [--shot n]','Replace the subject of a shot (harbor, traffic)'],
+    ['remove-model','remove-model <model id> [--shot n]','Take a model off (in a set: from that shot on)'],
+    ['swap','swap <object or model id> <new id> [--source s]','Swap a model everywhere it stands'],
+    ['import-glb','import-glb <file.glb>','Import a GLB as the subject'],
+    ['texture','texture <id> [--source grab3d-texture|shep-texture|polyhaven-texture]','Ground texture'],
+  ]),
+  ...list('Pipeline','alone',[
+    ['plan','plan --file plan.json [--prompt text] [--seconds n]','Stage 1: your plan, in the shape Groq is asked for'],
+    ['cast','cast [--quality standard|high]','Stage 2: search models for every planned object'],
+    ['pick','pick <object> <model id> [more ids] | pick --file picks.json','Stage 2: choose models, best first ("none" for no model)'],
+    ['stage','stage [--aspect x] [--auto]','Stage 3: download, ground, title and shots (no narration)'],
+    ['review','review [open|close]','Stage 4: review screen and its rows'],
+    ['redo-shot','redo-shot <shot> --file shot.json [--auto]','Review: replace one shot with your new version'],
+    ['rewrite','rewrite <shot> <text>','Review: change one line (re-timed, not re-recorded)'],
+    ['export','export [--res 360|720|1080] [--cpu low|balanced|full]','Stage 5: silent MP4 (approve)'],
+    ['pipeline','pipeline --file all.json [--auto] [--export]','Plan, cast, stage and review in one go'],
+  ]),
+  ...list('View','',[
+    ['play','play','Play the preview (silent)'],
+    ['pause','pause','Pause'],
+    ['seek','seek <seconds>','Move the playhead'],
+    ['rate','rate <0.5|1|1.5|2>','Playback speed'],
+    ['loop','loop <on|off>','Loop playback'],
+    ['tab','tab <Scene|Camera|Captions>','Inspector tab'],
+    ['section','section <Shots|Script|Assets>','Left panel'],
+    ['view','view <safe|expand|orbit|panel> <on|off>','Safe areas, large preview, orbit drag, inspector'],
+    ['timeline-zoom','timeline-zoom <100..400>','Timeline zoom'],
+  ]),
+]
+export const command=name=>COMMANDS.find(c=>c.name===name)

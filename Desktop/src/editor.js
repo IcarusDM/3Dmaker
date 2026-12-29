@@ -1,7 +1,9 @@
 import {createIcons,PanelsTopLeft,LayoutList,Layers,Plus,Library,BookOpen,Box,Mountain,Camera,ChevronDown,ChevronRight,Sparkles,Save,Upload,CloudCheck,Undo2,Redo2,Video,RectangleHorizontal,Orbit,Scan,Maximize,SkipBack,SkipForward,Play,Pause,Repeat2,Volume2,VolumeX,SlidersHorizontal,PanelRightClose,PanelRightOpen,Scissors,Copy,Trash2,Minus,FoldHorizontal,AudioLines,Type,Clapperboard,Eye,EyeOff,Film,Sun,Move3d,Sunset,Wind,Settings2,Waves,Palette,ArrowUp,ArrowDown,RotateCcw,FolderOpen,Download,FilePlus,Image,FileCode2,GripVertical} from 'lucide'
 import {newStage} from './stage.js'
+import {newOnePrompt} from './oneprompt.js'
 import {drawTitleCard,drawCallout} from './overlays.js'
-import {duration,timing,compile,validate,sceneOf,anglesFor,vehicles} from './director.js'
+import {duration,timing,compile,validate,sceneOf,anglesFor,vehicles,credits} from './director.js'
+import {newTestMode} from './testmode.js'
 import {makeAudio,exportVideo,exportFormats} from './output.js'
 import {VOICES,TONES,LEAD,activeVoice,spokenIndex} from './voice.js'
 const icons={PanelsTopLeft,LayoutList,Layers,Plus,Library,BookOpen,Box,Mountain,Camera,ChevronDown,ChevronRight,Sparkles,Save,Upload,CloudCheck,Undo2,Redo2,Video,RectangleHorizontal,Orbit,Scan,Maximize,SkipBack,SkipForward,Play,Pause,Repeat2,Volume2,VolumeX,SlidersHorizontal,PanelRightClose,PanelRightOpen,Scissors,Copy,Trash2,Minus,FoldHorizontal,AudioLines,Type,Clapperboard,Eye,EyeOff,Film,Sun,Move3d,Sunset,Wind,Settings2,Waves,Palette,ArrowUp,ArrowDown,RotateCcw,FolderOpen,Download,FilePlus,Image,FileCode2,GripVertical}
@@ -26,16 +28,27 @@ const traffic=()=>sceneOf(project)==='traffic'
 const modelSet=()=>sceneOf(project)==='set'
 const angles=()=>anglesFor(project)
 const total=()=>duration(project)
-function say(msg){
+// Test mode: tester is the command channel, and held keeps "Doing …" in the toast while a command works.
+let tester,held=''
+const silent=()=>!!desktop?.test
+function hold(text){
+  held=''
+  if(text){say(text,true);clearTimeout(toastID);held=text}
+}
+// quiet: the bubble itself, which is not an event worth reporting.
+function say(msg,quiet){
   clearTimeout(toastID)
   // One element, moved into the open dialog so messages are not hidden behind it.
   toastNode??=$('toast')
   ;($('modal').open?$('modal'):document.body).append(toastNode)
-  toastNode.hidden=false;toastNode.textContent=msg
-  toastID=setTimeout(()=>toastNode.hidden=true,3000)
+  toastNode.hidden=false;toastNode.textContent=held?held+' — '+msg:msg
+  if(!quiet)tester?.said(String(msg))
+  // Long messages, errors mostly, stay long enough to read.
+  if(!held)toastID=setTimeout(()=>toastNode.hidden=true,Math.max(3000,String(msg).length*70))
 }
 function dialog(title,body,action,fn){
   const modal=$('modal')
+  modal.className=''
   modal.innerHTML='<h2>'+title+'</h2>'+body+'<div class=row><div class=push></div><button class=outline id=cancel>Cancel</button><button class=primary id=accept>'+action+'</button></div>'
   click('cancel',()=>modal.close())
   click('accept',async()=>{
@@ -89,7 +102,7 @@ function record(key,value){
 function autosave(){
   if(!db)return
   $('saved').lastElementChild.textContent='Saving…'
-  record('last',project).then(()=>$('saved').lastElementChild.textContent='Saved locally').catch(()=>$('saved').lastElementChild.textContent='Save to file')
+  record(silent()?'test':'last',project).then(()=>$('saved').lastElementChild.textContent='Saved locally').catch(()=>$('saved').lastElementChild.textContent='Save to file')
 }
 async function save(){
   project.id??=uid()
@@ -117,6 +130,7 @@ function changed(){
   autosave()
   renderUI()
   paintFrame()
+  tester?.changed()
 }
 function edit(fn){
   pause()
@@ -271,7 +285,7 @@ function stopAudio(){
 }
 function startAudio(){
   stopAudio()
-  if(!project.sound||!playing)return
+  if(!project.sound||!playing||silent())return
   audio??=new AudioContext()
   audio.resume()
   const data=makeAudio(project,audio.sampleRate)
@@ -354,7 +368,8 @@ function voiceBlock(){
 }
 const services={
   groq:{name:'Groq',hint:'gsk_…',use:'writes scripts and times the spoken words'},
-  easyvoice:{name:'EasyVoice',hint:'ev_…',use:'speaks the captions'}
+  easyvoice:{name:'EasyVoice',hint:'ev_…',use:'speaks the captions'},
+  sketchfab:{name:'Sketchfab',hint:'API token from sketchfab.com/settings/password',use:'downloads the high-quality models',word:'API token'}
 }
 // Saves a key through the local server. Returns once the server has checked it.
 async function saveKey(which,value){
@@ -366,7 +381,7 @@ async function saveKey(which,value){
 function keyDialog(which){
   const service=services[which]
   const note={imported:'A key imported here is in use.',environment:'Using the key from your environment variables. A key imported here replaces it.',none:'No key yet.'}[desktop.keys?.[which]]??''
-  dialog(service.name+' API key','<p>'+service.name+' '+service.use+'. '+note+'</p><label>Paste your key<input id=apiKey type=password autocomplete=off spellcheck=false placeholder="'+service.hint+'"></label><p>Saved on this computer only. It is not stored in projects or shown again. Saving an empty box removes the imported key.</p>','Save key',async()=>{
+  dialog(service.name+' '+(service.word??'API key'),'<p>'+service.name+' '+service.use+'. '+note+'</p><label>Paste it here<input id=apiKey type=password autocomplete=off spellcheck=false placeholder="'+service.hint+'"></label><p>Saved on this computer only. It is not stored in projects or shown again. Saving an empty box removes the imported key.</p>','Save key',async()=>{
     await saveKey(which,$('apiKey').value)
     renderUI();paintFrame()
     say(desktop.keys[which]==='imported'?service.name+' key saved':'Imported key removed')
@@ -382,6 +397,7 @@ function bindVoice(){
 }
 async function voiceShots(list){
   pause()
+  if(silent())return say('Test mode: voice is off')
   const jobs=list.filter(i=>project.shots[i].line.trim())
   if(!jobs.length)return say('There is no caption text to voice')
   const abort=new AbortController(),modal=$('modal'),done=[]
@@ -433,8 +449,20 @@ async function grab3d(path,init){
   return data
 }
 // Adds the models to the project and returns it; shots point at them by slug.
+// Models, textures and voices are stored inside the project, and a saved project may be 90 MB.
+const BUDGET=75e6
+const weight=p=>[...Object.values(p.props??{}).map(a=>a.data),...Object.values(p.clips??{}),p.texture?.data,p.model?.data].reduce((n,d)=>n+(d?.length??0),0)
+const propOf=m=>({name:m.name,data:m.data,license:m.license,source:m.page,...(m.author?{author:m.author,licenseUrl:m.licenseUrl??''}:{})})
+// Drops models no shot refers to any more. Undo keeps its own copy.
+function prune(target){
+  const used=new Set([...target.shots.flatMap(s=>[s.prop,...(s.cast??[])]),...Object.values(target.kit??{}).map(m=>m?.id)])
+  target.props=Object.fromEntries(Object.entries(target.props??{}).filter(([id])=>used.has(id)))
+}
+const fits=(target,model)=>!!target.props?.[model.slug]||weight(target)+model.data.length<=BUDGET
 function withProp(target,index,model){
-  target.props={...target.props,[model.slug]:{name:model.name,data:model.data,license:model.license,source:model.page}}
+  prune(target)
+  if(!fits(target,model))return say('The project is full: '+model.name+' is too large to add')
+  target.props={...target.props,[model.slug]:propOf(model)}
   if(target.scene!=='set'){target.shots[index].prop=model.slug;return}
   const already=target.shots[index].cast.includes(model.slug)
   if(!already&&target.shots[index].cast.length>=8)return say('A set holds 8 models')
@@ -458,7 +486,7 @@ function bindGrab3d(){
       const at=selected,model=await grab3d('model/'+el.dataset.grab)
       if(el.dataset.use==='subject'&&!modelSet()){
         const bytes=await (await fetch(model.data)).blob()
-        loadModel(new File([bytes],model.slug+'.glb'))
+        loadModel(new File([bytes],model.slug+'.glb'),propOf(model))
       }else edit(()=>withProp(project,at,model))
     }catch(err){say(err.message);el.disabled=false}
   })
@@ -501,6 +529,61 @@ function bindSources(){
     }catch(err){say(err.message);el.disabled=false}
   })
 }
+// High quality mode: free Sketchfab models and Poly Haven textures at 4K.
+let highQuality=false,hqKind='model',hqQuery='',hqResults=null
+async function sketchfab(path,init){
+  const res=await fetch('api/sketchfab/'+path,init)
+  const data=await res.json().catch(()=>({}))
+  if(!res.ok)throw Error(data.error||'Sketchfab request failed')
+  return data
+}
+const hqToggle=()=>desktop?'<label class=row>High quality assets<input type=checkbox id=hqMode'+(highQuality?' checked':'')+'></label>':''
+function hqSection(){
+  const texture=hqKind==='texture'
+  const rows=(hqResults??[]).map((m,i)=>'<div class=grab><img alt="" loading=lazy src="'+(texture?'api/sources/thumb/'+m.thumb:'api/sketchfab/thumb/'+m.uid)+'"><span><strong>'+escape(m.name)+'</strong><small>'+escape((m.author?m.author+' · ':'')+m.license)+(texture?'':' · '+(m.bytes/1048576).toFixed(1)+' MB'+(m.resolution?' · '+m.resolution+' px':''))+'</small><span>'+
+    (texture?'<button class=outline data-hq="'+i+'">Use on ground</button>':'<button class=outline data-hq="'+i+'" data-use=prop title="Place beside the subject in this shot">Add prop</button><button class=outline data-hq="'+i+'" data-use=subject title="Replace the subject of this shot">Use</button>')+'</span></span></div>').join('')
+  return '<div class=headerline><strong>High quality</strong></div>'+(desktop.sketchfab?'':'<button class="outline wide" id=hqToken>Add Sketchfab API token</button>')+
+    '<form id=hqForm class=grabsearch><select id=hqKind aria-label="Asset type"><option value=model'+(texture?'':' selected')+'>Sketchfab models</option><option value=texture'+(texture?' selected':'')+'>Poly Haven 4K textures</option></select><input id=hqQuery aria-label="Search high quality assets" maxlength=60 placeholder="'+(texture?'grass, sand, snow…':'barrel, tent, dog…')+'" value="'+escape(hqQuery)+'"><button class=outline>Search</button></form>'+
+    rows+(hqResults&&!hqResults.length?'<p class=hint>Nothing found.</p>':'')+'<p class=hint>Downloadable models are provided by Sketchfab (CC0 and CC Attribution only). Textures are CC0, powered by Poly Haven. Authors are listed under Asset credits in the project menu.</p>'
+}
+function bindHq(){
+  if($('hqMode'))$('hqMode').onchange=e=>{highQuality=e.target.checked;sidebar();paintFrame()}
+  if($('hqToken'))click('hqToken',()=>keyDialog('sketchfab'))
+  if(!$('hqForm'))return
+  $('hqKind').onchange=()=>{hqKind=$('hqKind').value;hqResults=null;sidebar();paintFrame()}
+  $('hqForm').onsubmit=async e=>{
+    e.preventDefault()
+    hqQuery=$('hqQuery').value.trim()
+    say('Searching…')
+    try{
+      hqResults=hqKind==='texture'?await fromSources('search?source=polyhaven-texture&q='+encodeURIComponent(hqQuery)):await sketchfab('search?q='+encodeURIComponent(hqQuery))
+      sidebar();paintFrame()
+    }catch(err){say(err.message)}
+  }
+  $('side').querySelectorAll('[data-hq]').forEach(el=>el.onclick=async()=>{
+    el.disabled=true
+    try{
+      const at=selected,pick=hqResults[el.dataset.hq]
+      say('Downloading '+pick.name+'…')
+      if(hqKind==='texture'){
+        const asset=await fromSources('asset?source=polyhaven-texture&id='+encodeURIComponent(pick.id))
+        if(!modelSet()&&!project.kit)say('Saved. This scene has no textured ground to show it.')
+        edit(()=>project.texture=propOf(asset))
+      }else{
+        const model=await sketchfab('model/'+pick.uid)
+        if(el.dataset.use==='subject'&&!modelSet()){
+          const bytes=await (await fetch(model.data)).blob()
+          loadModel(new File([bytes],model.slug+'.glb'),propOf(model))
+        }else if(project.kit)say('This scene is already built from a model kit')
+        else edit(()=>withProp(project,at,model))
+      }
+    }catch(err){say(err.message);el.disabled=false}
+  })
+}
+function creditsDialog(){
+  const text=credits(project).join('\n')
+  dialog('Asset credits','<p>CC Attribution assets must be credited wherever the video is shown. MP4 export writes this list beside the video.</p><textarea rows=10 readonly id=creditText aria-label="Asset credits">'+escape(text||'No downloaded assets are used in this project.')+'</textarea>','Copy',async()=>navigator.clipboard.writeText(text))
+}
 function sidebar(){
   sections()
   const shots=project.shots
@@ -531,11 +614,12 @@ function sidebar(){
     set('side','<div class=headerline><strong>Project library</strong></div><button class="outline wide" id=loadAsset>'+icon('upload')+'Import GLB</button>'+
       presets.map(([label,index],i)=>'<button class=asset data-asset="'+i+'"><img alt="" src="'+thumb({...starter().shots[index],light:shot().light},i)+'">'+label+'</button>').join('')+
       (project.model?'<button class=asset id=custom>'+icon('box')+escape(project.model.name)+'</button>':'')+
-      librarySection('template','Templates')+librarySection('model','Saved models')+grab3dSection()+sourcesSection()+
+      librarySection('template','Templates')+librarySection('model','Saved models')+hqToggle()+(highQuality?hqSection():grab3dSection()+sourcesSection())+
       '<p class=hint>Shot presets restage the current shot. A template replaces the sequence (undo restores it). '+(modelSet()?'Grab3D models join the set from this shot on.':'Models travel along the '+(traffic()?'road route':'boat path')+'.')+'</p>')
     click('loadAsset',()=>$('glb').click())
     bindGrab3d()
     bindSources()
+    bindHq()
     $('side').querySelectorAll('[data-library]').forEach(el=>el.onclick=()=>useAsset(catalog.find(a=>a.id===el.dataset.library)).catch(e=>say(e.message)))
     if($('custom'))click('custom',()=>updateShot({subject:'Imported',camera:traffic()?'Tracking':'Wide'}))
     $('side').querySelectorAll('[data-asset]').forEach(el=>el.onclick=()=>{
@@ -696,7 +780,7 @@ function syncProps(){
   for(const [id,prop] of Object.entries(project.props??{})){
     target.loadingProps??=new Map()
     if(target.loadingProps.has(id))continue
-    target.loadingProps.set(id,fetch(prop.data).then(r=>r.arrayBuffer()).then(bytes=>target.props.load(id,bytes)).then(()=>{
+    target.loadingProps.set(id,fetch(prop.data).then(r=>r.arrayBuffer()).then(bytes=>target.props.load(id,bytes,prop)).then(()=>{
       if(stage!==target)return
       for(const k of Object.keys(images))delete images[k]
       sidebar();timeline();paintFrame()
@@ -723,47 +807,26 @@ function renderUI(){
   fit();paint()
 }
 function addShot(){
-  dialog('Add shot','<label>Shot name<input id=newName maxlength=44 value="New shot"></label><label>Camera<select id=newCamera>'+opts(angles(),angles()[0])+'</select></label>','Add shot',()=>{
-    if(project.shots.length>=20)throw Error('20 shot limit reached')
-    edit(()=>{
-      const next={...shot(),id:uid(),name:$('newName').value.trim()||'New shot',camera:$('newCamera').value,duration:3,title:'',callout:'',voice:undefined}
-      project.shots.splice(++selected,0,next)
-      time=startOf(selected)
-    })
+  dialog('Add shot','<label>Shot name<input id=newName maxlength=44 value="New shot"></label><label>Camera<select id=newCamera>'+opts(angles(),angles()[0])+'</select></label>','Add shot',()=>insertShot($('newName').value,$('newCamera').value))
+}
+function insertShot(name,camera){
+  if(project.shots.length>=20)throw Error('20 shot limit reached')
+  edit(()=>{
+    const next={...shot(),id:uid(),name:name.trim()||'New shot',camera,duration:3,title:'',callout:'',voice:undefined}
+    project.shots.splice(++selected,0,next)
+    time=startOf(selected)
   })
+}
+function removeShot(){
+  if(project.shots.length>1)edit(()=>{project.shots.splice(selected,1);selected=Math.max(0,selected-1);time=startOf(selected)})
 }
 const sceneNames={harbor:'Harbor crossing',traffic:'Traffic story',set:'Model set (from Grab3D)'}
 const screenplay=p=>p.shots.map(s=>'['+s.camera+'] '+s.line).join('\n')
 function director(){
   const scenes=Object.entries(sceneNames).map(([id,label])=>'<option value='+id+(id===sceneOf(project)?' selected':'')+'>'+label+'</option>').join('')
-  dialog('Script to scene','<p>Shots are staged by a local rule-based planner (not AI).</p><label>Scene type<select id=sceneType>'+scenes+'</select></label>'+(desktop?'<label>Ask AI to write or change the script (Groq)<input id=aiPrompt maxlength=1000 placeholder="a spooky night hunt for treasure"></label><div class=row><button type=button class=outline id=aiWrite>Write new</button><button type=button class=outline id=aiRevise>Change current</button></div>'+(desktop.writer?'':'<label>Groq API key (saved on this computer only)<input id=aiKey type=password autocomplete=off placeholder="gsk_…"></label>'):'')+'<label>One line per shot<textarea id=script rows=6 maxlength=3000 placeholder="Write your script…">'+escape(screenplay(project))+'</textarea></label><label>Lighting<select id=lighting>'+opts(['Sunset','Daylight','Moonlight'],shot().light)+'</select></label><label>Format<select id=format>'+opts(['16:9','9:16','1:1'],project.aspect)+'</select></label>'+(desktop?'<label class=row>Add matching Grab3D models<input type=checkbox id=useGrab></label>':'')+'<p id=cues></p><p>The new sequence replaces the current edit. You can undo it.</p>','Generate shots',async()=>{
-    const type=$('sceneType').value
-    const preset=type===sceneOf(project)?{...bases[type],seed:project.seed,trees:project.trees,sound:project.sound}:bases[type]
-    const result=compile($('script').value,preset,$('format').value,$('lighting').value)
-    delete result.props;delete result.clips
-    for(const s of result.shots){delete s.prop;delete s.voice}
-    if(desktop){
-      const response=await fetch('api/presets',{method:'POST',body:JSON.stringify(result)})
-      if(!response.ok)throw Error('Could not store generated preset')
-    }
-    let added=0,note=''
-    if(type==='set'){
-      if(!desktop)throw Error('Model sets need the desktop app')
-      added=await castSet(result)
-      if(!added)throw Error('No Grab3D model matches this script. Name objects such as barrel, campfire or tent.')
-    }else if($('useGrab')?.checked){
-      // A lookup failure still produces the storyboard.
-      try{
-        const found=await grab3d('match',{method:'POST',body:JSON.stringify({lines:result.shots.map(s=>s.line)})}),models={}
-        for(const [i,m] of found.entries())if(m){
-          models[m.slug]??=await grab3d('model/'+m.slug)
-          withProp(result,i,models[m.slug]);added++
-        }
-      }catch(e){note=' · '+e.message}
-    }
-    replaceProject(result)
-    say('Storyboard generated · '+result.shots.length+' shots'+($('useGrab')?.checked?' · '+added+' with Grab3D models':'')+note)
-  })
+  dialog('Script to scene','<p>Shots are staged by a local rule-based planner (not AI).</p><label>Scene type<select id=sceneType>'+scenes+'</select></label>'+(desktop?'<label>Ask AI to write or change the script (Groq)<input id=aiPrompt maxlength=1000 placeholder="a spooky night hunt for treasure"></label><div class=row><button type=button class=outline id=aiWrite>Write new</button><button type=button class=outline id=aiRevise>Change current</button></div>'+(desktop.writer?'':'<label>Groq API key (saved on this computer only)<input id=aiKey type=password autocomplete=off placeholder="gsk_…"></label>'):'')+'<label>One line per shot<textarea id=script rows=6 maxlength=3000 placeholder="Write your script…">'+escape(screenplay(project))+'</textarea></label><label>Lighting<select id=lighting>'+opts(['Sunset','Daylight','Moonlight'],shot().light)+'</select></label><label>Format<select id=format>'+opts(['16:9','9:16','1:1'],project.aspect)+'</select></label>'+(desktop?'<label class=row>Add matching Grab3D models<input type=checkbox id=useGrab></label><label class=row>High quality (Sketchfab models, 4K ground texture)<input type=checkbox id=useHq'+(highQuality?' checked':'')+'></label>'+(desktop.sketchfab?'':'<label id=sfRow'+(highQuality?'':' hidden')+'>Sketchfab API token (saved on this computer only)<input id=sfKey type=password autocomplete=off spellcheck=false></label>'):'')+'<p id=cues></p><p>The new sequence replaces the current edit. You can undo it.</p>','Generate shots',()=>generate({type:$('sceneType').value,script:$('script').value,format:$('format').value,lighting:$('lighting').value,
+    hq:!!$('useHq')?.checked,grab:!!$('useGrab')?.checked,token:$('sfKey')?.value}))
+  if($('useHq'))$('useHq').onchange=e=>{if($('sfRow'))$('sfRow').hidden=!e.target.checked}
   const cues=()=>$('cues').textContent='Camera cues override automatic framing: '+anglesFor(bases[$('sceneType').value]).map(c=>'['+c+']').join(' ')
   const askAI=async revise=>{
     const prompt=$('aiPrompt').value.trim()
@@ -794,26 +857,82 @@ function director(){
   }
   cues()
 }
-// Finds a Grab3D model for each thing a line names and builds the set up shot by shot.
-async function castSet(result){
+async function generate({type,script,format,lighting,hq,grab,token}){
+  const preset=type===sceneOf(project)?{...bases[type],seed:project.seed,trees:project.trees,sound:project.sound}:bases[type]
+  const result=compile(script,preset,format,lighting)
+  delete result.props;delete result.clips;delete result.texture
+  highQuality=hq
+  if(highQuality&&!desktop.sketchfab){
+    if(!token)throw Error('Paste your Sketchfab API token for high quality mode')
+    await saveKey('sketchfab',token)
+  }
+  for(const s of result.shots){delete s.prop;delete s.voice}
+  if(desktop){
+    const response=await fetch('api/presets',{method:'POST',body:JSON.stringify(result)})
+    if(!response.ok)throw Error('Could not store generated preset')
+  }
+  let added=0,note=''
+  if(type==='set'){
+    if(!desktop)throw Error('Model sets need the desktop app')
+    added=await castSet(result,highQuality?hqModels:grabModels)
+    if(!added)throw Error('No model matches this script. Name objects such as barrel, campfire or tent.')
+  }else if(highQuality||grab){
+    // A lookup failure still produces the storyboard.
+    try{
+      const from=highQuality?hqModels:grabModels,found=await from.match(result.shots.map(s=>s.line)),models={}
+      for(const [i,m] of found.entries())if(m){
+        models[from.id(m)]??=await from.load(m)
+        const model=models[from.id(m)]
+        if(!fits(result,model)){note=' · some models were too large to include';continue}
+        withProp(result,i,model);added++
+      }
+    }catch(e){note=' · '+e.message}
+  }
+  if(highQuality&&type==='set'){
+    try{result.texture=await groundTexture(script)}catch(e){note+=' · '+e.message}
+  }
+  replaceProject(result)
+  say('Storyboard generated · '+result.shots.length+' shots'+(highQuality||grab?' · '+added+' with '+(highQuality?'Sketchfab':'Grab3D')+' models':'')+note)
+}
+// Where generated scenes take their models from.
+const grabModels={id:m=>m.slug,load:m=>grab3d('model/'+m.slug),
+  match:lines=>grab3d('match',{method:'POST',body:JSON.stringify({lines})})}
+const hqModels={id:m=>m.uid,load:m=>{say('Downloading '+m.name+'…');return sketchfab('model/'+m.uid)},
+  match:lines=>sketchfab('match',{method:'POST',body:JSON.stringify({lines})})}
+// A 4K CC0 ground that suits the words of the script.
+async function groundTexture(script){
+  const query=[[/snow|ice|winter|frozen/i,'snow'],[/sand|beach|desert|dune/i,'sand'],[/street|city|road|pavement/i,'asphalt'],[/cave|mountain|rock|cliff/i,'rock'],[/mud|swamp|marsh/i,'mud']].find(([re])=>re.test(script))?.[1]??'forest ground'
+  const [first]=await fromSources('search?source=polyhaven-texture&q='+encodeURIComponent(query))
+  if(!first)throw Error('No ground texture found')
+  return propOf(await fromSources('asset?source=polyhaven-texture&id='+encodeURIComponent(first.id)))
+}
+// Finds a model for each thing a line names and builds the set up shot by shot.
+async function castSet(result,from){
   const parts=result.shots.map(s=>s.line.split(/,|\band\b|\bbeside\b|\bnear\b|\bby\b/i).filter(x=>x.trim()).slice(0,3))
   const phrases=parts.flat(),found=[]
-  for(let i=0;i<phrases.length;i+=20)found.push(...await grab3d('match',{method:'POST',body:JSON.stringify({lines:phrases.slice(i,i+20)})}))
-  const order=[],models={}
+  for(let i=0;i<phrases.length;i+=20)found.push(...await from.match(phrases.slice(i,i+20)))
+  const order=[],models={},ids=new Map()
+  let size=0
   let at=0,focus=''
   for(const [i,s] of result.shots.entries()){
     const matches=found.slice(at,at+=parts[i].length).filter(Boolean)
     s.enter=false
     for(const m of matches){
-      if(order.includes(m.slug)||order.length>=8)continue
-      models[m.slug]??=await grab3d('model/'+m.slug)
-      order.push(m.slug)
-      if(!s.enter){focus=m.slug;s.enter=true}
+      const known=ids.get(from.id(m))
+      if(known||order.length>=8)continue
+      const model=await from.load(m)
+      // Stop adding before the project grows too large to save.
+      if(size+model.data.length>BUDGET*.9)continue
+      size+=model.data.length
+      ids.set(from.id(m),model.slug)
+      models[model.slug]=model
+      order.push(model.slug)
+      if(!s.enter){focus=model.slug;s.enter=true}
     }
-    if(!s.enter&&matches.length&&order.includes(matches[0].slug))focus=matches[0].slug
+    if(!s.enter&&matches.length&&ids.has(from.id(matches[0])))focus=ids.get(from.id(matches[0]))
     s.cast=[...order];s.focus=focus
   }
-  result.props=Object.fromEntries(order.map(id=>[id,{name:models[id].name,data:models[id].data,license:models[id].license,source:models[id].page}]))
+  result.props=Object.fromEntries(order.map(id=>[id,propOf(models[id])]))
   return order.length
 }
 async function openStored(kind){
@@ -830,11 +949,12 @@ function openProject(file){
   if(!file)return
   file.text().then(t=>replaceProject(JSON.parse(t))).catch(e=>say(e.message))
 }
-function loadModel(file){
+function loadModel(file,meta){
   if(!file)return
   if(modelSet())return say('In a model set, add models from the Grab3D library')
   if(file.size>55*1024*1024)return say('The import limit is 55 MB.')
   const reader=new FileReader()
+  return new Promise(done=>{
   reader.onload=async()=>{
     try{
       const bytes=await file.arrayBuffer()
@@ -842,22 +962,34 @@ function loadModel(file){
       await stage.load(bytes)
       for(const k of Object.keys(images))delete images[k]
       edit(()=>{
-        project.model={name:file.name,data:reader.result}
+        project.model={name:file.name,...meta,data:reader.result}
         shot().subject='Imported'
         shot().camera=traffic()?'Tracking':'Wide'
         stage.activeModel=project.model
       })
-    }catch(e){say('GLB import failed: '+e.message)}
+      done(true)
+    }catch(e){say('GLB import failed: '+e.message);done(false)}
   }
   reader.readAsDataURL(file)
+  })
 }
+const onePrompt=newOnePrompt({$,escape,say,opts,propOf,prune,weight,thumb,exportDialog:()=>exportDialog(),budget:BUDGET,
+  grounds:{forest:'forest ground',grass:'grass',snow:'snow',sand:'sand',rock:'rock',mud:'mud',asphalt:'asphalt'},
+  silent,step:text=>tester?.step(text),
+  desktop:()=>desktop,project:()=>project,template:()=>structuredClone(bases.set.shots[0]),
+  replace:p=>replaceProject(p),
+  edit:fn=>edit(()=>fn(project)),
+  async ready(){await stage.ready;await Promise.all(stage.loadingProps?.values()??[])}})
 function bind(){
+  click('newProject',onePrompt.start)
   click('undo',()=>undo(history,future));click('redo',()=>undo(future,history))
   click('director',director)
   click('project',()=>menu($('project'),[
+    ...(desktop?[['New project from one prompt…',onePrompt.start],...(project.plan?[['Review shots…',onePrompt.review]]:[])]:[]),
     ['Rename project',()=>dialog('Rename project','<label>Project name<input id=newTitle maxlength=70 value="'+escape(project.title)+'"></label>','Rename',()=>edit(()=>project.title=$('newTitle').value.trim()||'New project'))],
     ['Open project…',()=>$('openFile').click()],
-    ...(desktop?[['Groq API key…',()=>keyDialog('groq')],['EasyVoice API key…',()=>keyDialog('easyvoice')]]:[]),
+    ...(desktop?[['Groq API key…',()=>keyDialog('groq')],['EasyVoice API key…',()=>keyDialog('easyvoice')],['Sketchfab API token…',()=>keyDialog('sketchfab')]]:[]),
+    ['Asset credits…',creditsDialog],
     ...(desktop?[['Open saved project…',()=>openStored('projects')],['Open generated preset…',()=>openStored('presets')]]:[]),
     ['Download project',()=>download(new Blob([json()],{type:'application/json'}),safeName()+'.maker')],
     ['Load example',()=>replaceProject(structuredClone(bases.harbor))],
@@ -880,7 +1012,7 @@ function bind(){
   const showPanel=hide=>{document.body.classList.toggle('collapsed',hide);$('openPanel').hidden=!hide}
   click('closePanel',()=>showPanel(true));click('openPanel',()=>showPanel(false))
   click('copy',()=>duplicate());click('scissors',()=>duplicate(true))
-  click('remove',()=>{if(project.shots.length>1)edit(()=>{project.shots.splice(selected,1);selected=Math.max(0,selected-1);time=startOf(selected)})})
+  click('remove',removeShot)
   const zoom=v=>{$('scale').value=v;timeline()}
   $('scale').oninput=e=>zoom(e.target.value)
   click('fit',()=>zoom(100));click('grow',()=>zoom(Number($('scale').value)+25));click('shrink',()=>zoom(Number($('scale').value)-25))
@@ -949,10 +1081,12 @@ async function runExport(long,format,cpu){
     await stage.ready
     await Promise.all(stage.loadingProps?.values()??[])
     await document.fonts.load('900 40px DM')
-    const result=await exportVideo({project,render,canvas:$('view'),captions:$('subtitles'),width:w,height:h,fps:24,format,cpu,name:safeName(),signal:exportAbort.signal,
-      onProgress:(value,text)=>{$('bar2').value=value;$('status').textContent=text}})
+    const result=await exportVideo({project:silent()?{...project,sound:false}:project,render,canvas:$('view'),captions:$('subtitles'),width:w,height:h,fps:24,format,cpu,name:safeName(),signal:exportAbort.signal,
+      onProgress:(value,text)=>{$('bar2').value=value;$('status').textContent=text;tester?.progress(value,text)}})
     if(result.blob){
       download(result.blob,result.name)
+      const owed=credits(project)
+      if(owed.length)download(new Blob([owed.join('\n')],{type:'text/plain'}),result.name+'.credits.txt')
       say('Downloaded '+result.name)
       modal.close()
     }else{
@@ -961,6 +1095,7 @@ async function runExport(long,format,cpu){
       $('dl').href=result.url
       click('cancel',()=>modal.close())
     }
+    return result
   }catch(e){
     modal.close()
     say(e.name==='AbortError'?'Export cancelled':'Export failed: '+e.message)
@@ -984,12 +1119,42 @@ async function start(){
   bind()
   try{
     await storage()
-    const last=await record('last')
+    const last=await record(silent()?'test':'last')
     if(last)project=validate(last)
   }catch(e){say('Could not restore the last project: '+e.message)}
   await document.fonts.load('900 40px DM').catch(()=>{})
   renderUI()
   paintFrame()
   $('wait').hidden=true
+  if(silent()&&location.pathname==='/test'){
+    tester=newTestMode(testHost)
+    tester.connect()
+  }
+}
+// What the test-mode commands may use: the same functions the buttons call.
+const testHost={$,say,hold,dims,
+  state:()=>({project,selected,time,playing,looping,rate,tab,section,canUndo:!!history.length,canRedo:!!future.length,exporting}),
+  desktop:()=>desktop,bases:()=>bases,catalog:()=>catalog,
+  startOf,preview,selectShot,seek,play,pause,edit,replaceProject,updateShot,insertShot,removeShot,duplicate,move,setAspect,save,
+  undo:()=>undo(history,future),redo:()=>undo(future,history),
+  select(i){selected=i;time=preview(i)},
+  show(values){
+    if('tab' in values)tab=values.tab
+    if('section' in values)section=values.section
+    if('rate' in values){pause();rate=values.rate;$('rate').textContent=rate+'×'}
+    if('zoom' in values)$('scale').value=values.zoom
+    renderUI();paintFrame()
+  },
+  results(source,query,rows){
+    section='Assets'
+    highQuality=source==='sketchfab'||source==='polyhaven-texture'
+    if(source==='grab3d'){grabQuery=query;grabResults=rows}
+    else if(highQuality){hqKind=source==='sketchfab'?'model':'texture';hqQuery=query;hqResults=rows}
+    else{sourceKind=source;sourceQuery=query;sourceResults=rows}
+    sidebar();paintFrame()
+  },
+  presets:()=>shotPresets[sceneOf(project)],starter,
+  generate,useAsset,loadModel,withProp,fits,propOf,grab3d,sketchfab,fromSources,onePrompt,runExport,
+  async ready(){await stage.ready;await Promise.all(stage.loadingProps?.values()??[]);paintFrame()}
 }
 start().catch(e=>{$('wait').hidden=false;$('wait').textContent='3DMaker could not start: '+e.message;console.error(e)})

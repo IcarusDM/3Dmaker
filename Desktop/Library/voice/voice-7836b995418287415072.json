@@ -1,0 +1,97 @@
+{
+  "id": "voice-7836b995418287415072",
+  "text": "An old lantern glows softly, its metal patina shining.",
+  "voice": "bm_daniel",
+  "direction": "neutral",
+  "duration": 4.15,
+  "words": [
+    [
+      0.26,
+      0.38
+    ],
+    [
+      0.38,
+      0.6
+    ],
+    [
+      0.6,
+      0.96
+    ],
+    [
+      0.96,
+      1.4
+    ],
+    [
+      1.4,
+      2.04
+    ],
+    [
+      2.04,
+      2.3
+    ],
+    [
+      2.3,
+      2.62
+    ],
+    [
+      2.62,
+      3
+    ],
+    [
+      3,
+      3.66
+    ]
+  ],
+  "synced": true,
+  "heard": [
+    {
+      "word": "An",
+      "start": 0.26,
+      "end": 0.38
+    },
+    {
+      "word": "old",
+      "start": 0.38,
+      "end": 0.6
+    },
+    {
+      "word": "lantern",
+      "start": 0.6,
+      "end": 0.96
+    },
+    {
+      "word": "glows",
+      "start": 0.96,
+      "end": 1.4
+    },
+    {
+      "word": "softly,",
+      "start": 1.4,
+      "end": 2.04
+    },
+    {
+      "word": "its",
+      "start": 2.04,
+      "end": 2.3
+    },
+    {
+      "word": "metal",
+      "start": 2.3,
+      "end": 2.62
+    },
+    {
+      "word": "patina",
+      "start": 2.62,
+      "end": 3
+    },
+    {
+      "word": "shining.",
+      "start": 3,
+      "end": 3.66
+    }
+  ],
+  "warning": "",
+  "ttsProvider": "EasyVoice",
+  "sttModel": "whisper-large-v3-turbo",
+  "created": "2026-12-29T12:59:01.417Z"
+}

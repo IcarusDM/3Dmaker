@@ -1,0 +1,115 @@
+{
+  "id": "voice-fe0fc48d7f1d7b29c146",
+  "text": "The old chest keeps its secrets under a blanket of leaves.",
+  "voice": "bm_daniel",
+  "direction": "neutral",
+  "duration": 3.975,
+  "words": [
+    [
+      0.24,
+      0.36
+    ],
+    [
+      0.36,
+      0.56
+    ],
+    [
+      0.56,
+      0.94
+    ],
+    [
+      0.94,
+      1.26
+    ],
+    [
+      1.26,
+      1.44
+    ],
+    [
+      1.44,
+      1.88
+    ],
+    [
+      1.88,
+      2.26
+    ],
+    [
+      2.26,
+      2.38
+    ],
+    [
+      2.38,
+      2.7
+    ],
+    [
+      2.7,
+      2.9
+    ],
+    [
+      2.9,
+      3.36
+    ]
+  ],
+  "synced": true,
+  "heard": [
+    {
+      "word": "The",
+      "start": 0.24,
+      "end": 0.36
+    },
+    {
+      "word": "old",
+      "start": 0.36,
+      "end": 0.56
+    },
+    {
+      "word": "chest",
+      "start": 0.56,
+      "end": 0.94
+    },
+    {
+      "word": "keeps",
+      "start": 0.94,
+      "end": 1.26
+    },
+    {
+      "word": "its",
+      "start": 1.26,
+      "end": 1.44
+    },
+    {
+      "word": "secrets",
+      "start": 1.44,
+      "end": 1.88
+    },
+    {
+      "word": "under",
+      "start": 1.88,
+      "end": 2.26
+    },
+    {
+      "word": "a",
+      "start": 2.26,
+      "end": 2.38
+    },
+    {
+      "word": "blanket",
+      "start": 2.38,
+      "end": 2.7
+    },
+    {
+      "word": "of",
+      "start": 2.7,
+      "end": 2.9
+    },
+    {
+      "word": "leaves.",
+      "start": 2.9,
+      "end": 3.36
+    }
+  ],
+  "warning": "",
+  "ttsProvider": "EasyVoice",
+  "sttModel": "whisper-large-v3-turbo",
+  "created": "2026-12-29T13:00:10.214Z"
+}

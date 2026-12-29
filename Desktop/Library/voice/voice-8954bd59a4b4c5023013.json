@@ -1,0 +1,97 @@
+{
+  "id": "voice-8954bd59a4b4c5023013",
+  "text": "Lantern’s amber light flickers, casting warm shadows on tent.",
+  "voice": "bm_daniel",
+  "direction": "neutral",
+  "duration": 4.3,
+  "words": [
+    [
+      0.26,
+      0.76
+    ],
+    [
+      0.76,
+      1.06
+    ],
+    [
+      1.06,
+      1.34
+    ],
+    [
+      1.34,
+      2.12
+    ],
+    [
+      2.12,
+      2.4
+    ],
+    [
+      2.4,
+      2.72
+    ],
+    [
+      2.72,
+      3.1
+    ],
+    [
+      3.1,
+      3.36
+    ],
+    [
+      3.36,
+      3.82
+    ]
+  ],
+  "synced": true,
+  "heard": [
+    {
+      "word": "Lantern's",
+      "start": 0.26,
+      "end": 0.76
+    },
+    {
+      "word": "amber",
+      "start": 0.76,
+      "end": 1.06
+    },
+    {
+      "word": "light",
+      "start": 1.06,
+      "end": 1.34
+    },
+    {
+      "word": "flickers,",
+      "start": 1.34,
+      "end": 2.12
+    },
+    {
+      "word": "casting",
+      "start": 2.12,
+      "end": 2.4
+    },
+    {
+      "word": "warm",
+      "start": 2.4,
+      "end": 2.72
+    },
+    {
+      "word": "shadows",
+      "start": 2.72,
+      "end": 3.1
+    },
+    {
+      "word": "on",
+      "start": 3.1,
+      "end": 3.36
+    },
+    {
+      "word": "tent.",
+      "start": 3.36,
+      "end": 3.82
+    }
+  ],
+  "warning": "",
+  "ttsProvider": "EasyVoice",
+  "sttModel": "whisper-large-v3-turbo",
+  "created": "2026-12-29T13:04:20.716Z"
+}

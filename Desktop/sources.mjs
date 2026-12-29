@@ -7,7 +7,7 @@ import {createHash} from 'node:crypto'
 import path from 'node:path'
 import {ApiError} from './apikeys.mjs'
 
-const SHEP='https://3d.shep.bot/v1',GRAB='https://grab3d.com'
+const SHEP='https://3d.shep.bot/v1',HAVEN='https://api.polyhaven.com',GRAB='https://grab3d.com'
 const HOSTS=['3d.shep.bot','3dassets.dev','polyfork.dev','grab3d.com','polyhaven.org','polyhaven.com']
 const LIMIT=15*1024*1024
 const allowed=url=>{try{const u=new URL(url);return u.protocol==='https:'&&HOSTS.some(h=>u.hostname===h||u.hostname.endsWith('.'+h))}catch{return false}}
@@ -48,6 +48,27 @@ function unzip(zip,want){
   throw new ApiError(502,'The texture pack has no colour map')
 }
 
+// Every file of a small zip, keyed by its path inside it. Nothing is written to disk.
+export function unzipAll(zip,limit){
+  let end=zip.length-22
+  while(end>=0&&zip.readUInt32LE(end)!==0x06054b50)end--
+  if(end<0)throw new ApiError(502,'Bad model archive')
+  const files=new Map()
+  let total=0
+  for(let at=zip.readUInt32LE(end+16),n=zip.readUInt16LE(end+10);n>0;n--){
+    const method=zip.readUInt16LE(at+10),size=zip.readUInt32LE(at+20),full=zip.readUInt32LE(at+24),nameLen=zip.readUInt16LE(at+28)
+    const name=zip.toString('utf8',at+46,at+46+nameLen),local=zip.readUInt32LE(at+42)
+    at+=46+nameLen+zip.readUInt16LE(at+30)+zip.readUInt16LE(at+32)
+    if(name.endsWith('/'))continue
+    total+=full
+    if(total>limit)throw new ApiError(413,'That model is too large for a project')
+    if(method!==0&&method!==8)throw new ApiError(502,'Unsupported model archive')
+    const start=local+30+zip.readUInt16LE(local+26)+zip.readUInt16LE(local+28),body=zip.subarray(start,start+size)
+    files.set(name,method===8?inflateRawSync(body,{maxOutputLength:full||1}):body)
+  }
+  return files
+}
+
 export function createSources({cacheDir}){
   const thumbs=new Map()
   let grabList=null
@@ -68,7 +89,31 @@ export function createSources({cacheDir}){
     const terms=String(query).toLowerCase().split(/\s+/).filter(Boolean)
     return [...new Map(grabList.map(t=>[t.id,t])).values()].filter(t=>terms.every(w=>(t.name+' '+t.category).includes(w))).slice(0,42)
   }
+  // Poly Haven's own API, for CC0 ground textures at 4K. Its terms ask for a named User-Agent and a credit.
+  let havenList=null
+  async function havenTextures(query){
+    havenList??=Object.entries(await json(HAVEN+'/assets?type=textures')).sort((a,b)=>b[1].download_count-a[1].download_count)
+    const terms=String(query).toLowerCase().split(/\s+/).filter(Boolean)
+    return havenList.filter(([id,t])=>{
+      const text=[id,t.name,...(t.tags??[]),...(t.categories??[])].join(' ').toLowerCase()
+      return terms.every(w=>text.includes(w))
+    }).slice(0,24).map(([id,t])=>{
+      const key=createHash('sha1').update('haven:'+id).digest('hex').slice(0,16)
+      if(t.thumbnail_url)thumbs.set(key,t.thumbnail_url)
+      return {id,name:String(t.name),license:'CC0',provider:'Poly Haven',author:Object.keys(t.authors??{}).join(', '),page:'https://polyhaven.com/a/'+id,thumb:t.thumbnail_url?key:''}
+    })
+  }
   async function fetchAsset(source,id){
+    if(source==='polyhaven-texture'){
+      if(!/^[a-z0-9_-]{2,80}$/i.test(id))throw new ApiError(400,'Unknown texture')
+      const [info,files]=await Promise.all([json(HAVEN+'/info/'+id),json(HAVEN+'/files/'+id)])
+      const map=files.Diffuse??files.diffuse??files.col_1??files.col1
+      // 4K unless that file would make the project too heavy.
+      const file=map?.['4k']?.jpg?.size<=12*1024*1024?map['4k'].jpg:map?.['2k']?.jpg
+      if(!file)throw new ApiError(502,'That texture has no colour map')
+      return {bytes:await get(file.url),meta:{name:String(info.name??id),license:'CC0',author:Object.keys(info.authors??{}).join(', '),
+        page:'https://polyhaven.com/a/'+id,provider:'Poly Haven',file:file.url}}
+    }
     if(source==='grab3d-texture'){
       if(!/^[a-z0-9-]{3,60}$/.test(id))throw new ApiError(400,'Unknown texture')
       const bytes=unzip(await get(GRAB+'/dl/textures/'+id+'/'+id+'-1k.zip'),/basecolor\.png$/)
@@ -86,13 +131,14 @@ export function createSources({cacheDir}){
   return {
     async search(source,query){
       query=String(query).trim().slice(0,60)
+      if(source==='polyhaven-texture')return havenTextures(query)
       if(source==='grab3d-texture')return grabTextures(query)
       if(!query)return []
       return shepSearch(query,source==='shep-texture')
     },
     // Downloads are kept with their provenance so they can be reused offline.
     async asset(source,id){
-      if(!['shep-model','shep-texture','grab3d-texture'].includes(source))throw new ApiError(400,'Unknown source')
+      if(!['shep-model','shep-texture','grab3d-texture','polyhaven-texture'].includes(source))throw new ApiError(400,'Unknown source')
       const slug=slugOf(source==='grab3d-texture'?'grab3d-'+id:id),dir=path.join(cacheDir,source)
       let meta=await readFile(path.join(dir,slug+'.json'),'utf8').then(JSON.parse).catch(()=>null)
       let bytes=meta&&await readFile(path.join(dir,slug+'.bin')).catch(()=>null)

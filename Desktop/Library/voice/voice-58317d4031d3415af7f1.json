@@ -1,0 +1,97 @@
+{
+  "id": "voice-58317d4031d3415af7f1",
+  "text": "Bright balloons drift upward, their colors sparkling against sky.",
+  "voice": "af_bella",
+  "direction": "neutral",
+  "duration": 4.625,
+  "words": [
+    [
+      0.42,
+      0.56
+    ],
+    [
+      0.56,
+      0.98
+    ],
+    [
+      0.98,
+      1.36
+    ],
+    [
+      1.36,
+      2.08
+    ],
+    [
+      2.08,
+      2.32
+    ],
+    [
+      2.32,
+      2.66
+    ],
+    [
+      2.66,
+      3.14
+    ],
+    [
+      3.14,
+      3.56
+    ],
+    [
+      3.56,
+      4.44
+    ]
+  ],
+  "synced": true,
+  "heard": [
+    {
+      "word": "Bright",
+      "start": 0.42,
+      "end": 0.56
+    },
+    {
+      "word": "balloons",
+      "start": 0.56,
+      "end": 0.98
+    },
+    {
+      "word": "drift",
+      "start": 0.98,
+      "end": 1.36
+    },
+    {
+      "word": "upward,",
+      "start": 1.36,
+      "end": 2.08
+    },
+    {
+      "word": "their",
+      "start": 2.08,
+      "end": 2.32
+    },
+    {
+      "word": "colors",
+      "start": 2.32,
+      "end": 2.66
+    },
+    {
+      "word": "sparkling",
+      "start": 2.66,
+      "end": 3.14
+    },
+    {
+      "word": "against",
+      "start": 3.14,
+      "end": 3.56
+    },
+    {
+      "word": "sky.",
+      "start": 3.56,
+      "end": 4.44
+    }
+  ],
+  "warning": "",
+  "ttsProvider": "EasyVoice",
+  "sttModel": "whisper-large-v3-turbo",
+  "created": "2026-12-29T13:09:24.603Z"
+}

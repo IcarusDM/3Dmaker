@@ -1,0 +1,187 @@
+{
+  "id": "voice-3359a5a2c42a08173a6f",
+  "text": "The red fox curls beside the canvas tent, its fur warmed by the lantern’s glow and the chest’s shadow.",
+  "voice": "bm_daniel",
+  "direction": "neutral",
+  "duration": 6.225,
+  "words": [
+    [
+      0.24,
+      0.36
+    ],
+    [
+      0.36,
+      0.5
+    ],
+    [
+      0.5,
+      0.86
+    ],
+    [
+      0.86,
+      1.2
+    ],
+    [
+      1.2,
+      1.62
+    ],
+    [
+      1.62,
+      1.78
+    ],
+    [
+      1.78,
+      2.1
+    ],
+    [
+      2.1,
+      2.94
+    ],
+    [
+      2.94,
+      3
+    ],
+    [
+      3,
+      3.2
+    ],
+    [
+      3.2,
+      3.48
+    ],
+    [
+      3.48,
+      3.72
+    ],
+    [
+      3.72,
+      3.84
+    ],
+    [
+      3.84,
+      4.22
+    ],
+    [
+      4.22,
+      4.46
+    ],
+    [
+      4.46,
+      4.72
+    ],
+    [
+      4.72,
+      4.86
+    ],
+    [
+      4.86,
+      5.26
+    ],
+    [
+      5.26,
+      5.52
+    ]
+  ],
+  "synced": true,
+  "heard": [
+    {
+      "word": "The",
+      "start": 0.24,
+      "end": 0.36
+    },
+    {
+      "word": "red",
+      "start": 0.36,
+      "end": 0.5
+    },
+    {
+      "word": "fox",
+      "start": 0.5,
+      "end": 0.86
+    },
+    {
+      "word": "curls",
+      "start": 0.86,
+      "end": 1.2
+    },
+    {
+      "word": "beside",
+      "start": 1.2,
+      "end": 1.62
+    },
+    {
+      "word": "the",
+      "start": 1.62,
+      "end": 1.78
+    },
+    {
+      "word": "canvas",
+      "start": 1.78,
+      "end": 2.1
+    },
+    {
+      "word": "tent,",
+      "start": 2.1,
+      "end": 2.94
+    },
+    {
+      "word": "its",
+      "start": 2.94,
+      "end": 3
+    },
+    {
+      "word": "fur",
+      "start": 3,
+      "end": 3.2
+    },
+    {
+      "word": "warmed",
+      "start": 3.2,
+      "end": 3.48
+    },
+    {
+      "word": "by",
+      "start": 3.48,
+      "end": 3.72
+    },
+    {
+      "word": "the",
+      "start": 3.72,
+      "end": 3.84
+    },
+    {
+      "word": "lantern's",
+      "start": 3.84,
+      "end": 4.22
+    },
+    {
+      "word": "glow",
+      "start": 4.22,
+      "end": 4.46
+    },
+    {
+      "word": "and",
+      "start": 4.46,
+      "end": 4.72
+    },
+    {
+      "word": "the",
+      "start": 4.72,
+      "end": 4.86
+    },
+    {
+      "word": "chest's",
+      "start": 4.86,
+      "end": 5.26
+    },
+    {
+      "word": "shadow.",
+      "start": 5.26,
+      "end": 5.52
+    }
+  ],
+  "warning": "",
+  "ttsProvider": "EasyVoice",
+  "sttModel": "whisper-large-v3-turbo",
+  "created": "2026-12-29T13:00:48.631Z"
+}

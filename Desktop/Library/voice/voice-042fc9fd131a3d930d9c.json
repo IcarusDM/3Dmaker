@@ -1,0 +1,106 @@
+{
+  "id": "voice-042fc9fd131a3d930d9c",
+  "text": "An old lantern rests atop the chest, glass dimly glowing.",
+  "voice": "bm_daniel",
+  "direction": "neutral",
+  "duration": 4.225,
+  "words": [
+    [
+      0.26,
+      0.36
+    ],
+    [
+      0.36,
+      0.52
+    ],
+    [
+      0.52,
+      0.94
+    ],
+    [
+      0.94,
+      1.34
+    ],
+    [
+      1.34,
+      1.6
+    ],
+    [
+      1.6,
+      1.76
+    ],
+    [
+      1.76,
+      2.4
+    ],
+    [
+      2.4,
+      2.68
+    ],
+    [
+      2.68,
+      3.12
+    ],
+    [
+      3.12,
+      3.56
+    ]
+  ],
+  "synced": true,
+  "heard": [
+    {
+      "word": "An",
+      "start": 0.26,
+      "end": 0.36
+    },
+    {
+      "word": "old",
+      "start": 0.36,
+      "end": 0.52
+    },
+    {
+      "word": "lantern",
+      "start": 0.52,
+      "end": 0.94
+    },
+    {
+      "word": "rests",
+      "start": 0.94,
+      "end": 1.34
+    },
+    {
+      "word": "atop",
+      "start": 1.34,
+      "end": 1.6
+    },
+    {
+      "word": "the",
+      "start": 1.6,
+      "end": 1.76
+    },
+    {
+      "word": "chest,",
+      "start": 1.76,
+      "end": 2.4
+    },
+    {
+      "word": "glass",
+      "start": 2.4,
+      "end": 2.68
+    },
+    {
+      "word": "dimly",
+      "start": 2.68,
+      "end": 3.12
+    },
+    {
+      "word": "glowing.",
+      "start": 3.12,
+      "end": 3.56
+    }
+  ],
+  "warning": "",
+  "ttsProvider": "EasyVoice",
+  "sttModel": "whisper-large-v3-turbo",
+  "created": "2026-12-29T13:04:17.246Z"
+}

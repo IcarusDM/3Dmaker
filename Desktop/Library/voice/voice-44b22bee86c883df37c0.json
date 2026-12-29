@@ -1,0 +1,97 @@
+{
+  "id": "voice-44b22bee86c883df37c0",
+  "text": "Flickering light dances inside the lantern's glass globe softly.",
+  "voice": "bm_daniel",
+  "direction": "neutral",
+  "duration": 4.35,
+  "words": [
+    [
+      0.26,
+      0.62
+    ],
+    [
+      0.62,
+      0.94
+    ],
+    [
+      0.94,
+      1.36
+    ],
+    [
+      1.36,
+      1.9
+    ],
+    [
+      1.9,
+      2.08
+    ],
+    [
+      2.08,
+      2.46
+    ],
+    [
+      2.46,
+      2.78
+    ],
+    [
+      2.78,
+      3.18
+    ],
+    [
+      3.18,
+      3.82
+    ]
+  ],
+  "synced": true,
+  "heard": [
+    {
+      "word": "Flickering",
+      "start": 0.26,
+      "end": 0.62
+    },
+    {
+      "word": "light",
+      "start": 0.62,
+      "end": 0.94
+    },
+    {
+      "word": "dances",
+      "start": 0.94,
+      "end": 1.36
+    },
+    {
+      "word": "inside",
+      "start": 1.36,
+      "end": 1.9
+    },
+    {
+      "word": "the",
+      "start": 1.9,
+      "end": 2.08
+    },
+    {
+      "word": "lantern's",
+      "start": 2.08,
+      "end": 2.46
+    },
+    {
+      "word": "glass",
+      "start": 2.46,
+      "end": 2.78
+    },
+    {
+      "word": "globe",
+      "start": 2.78,
+      "end": 3.18
+    },
+    {
+      "word": "softly.",
+      "start": 3.18,
+      "end": 3.82
+    }
+  ],
+  "warning": "",
+  "ttsProvider": "EasyVoice",
+  "sttModel": "whisper-large-v3-turbo",
+  "created": "2026-12-29T12:59:27.966Z"
+}

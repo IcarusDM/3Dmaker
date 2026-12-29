@@ -1,0 +1,97 @@
+{
+  "id": "voice-de5b7e978ab146937cec",
+  "text": "A weathered canvas tent rests beside a sturdy chest.",
+  "voice": "bm_daniel",
+  "direction": "neutral",
+  "duration": 3.725,
+  "words": [
+    [
+      0.22,
+      0.36
+    ],
+    [
+      0.36,
+      0.68
+    ],
+    [
+      0.68,
+      1.04
+    ],
+    [
+      1.04,
+      1.4
+    ],
+    [
+      1.4,
+      1.82
+    ],
+    [
+      1.82,
+      2.14
+    ],
+    [
+      2.14,
+      2.34
+    ],
+    [
+      2.34,
+      2.62
+    ],
+    [
+      2.62,
+      3.24
+    ]
+  ],
+  "synced": true,
+  "heard": [
+    {
+      "word": "A",
+      "start": 0.22,
+      "end": 0.36
+    },
+    {
+      "word": "weathered",
+      "start": 0.36,
+      "end": 0.68
+    },
+    {
+      "word": "canvas",
+      "start": 0.68,
+      "end": 1.04
+    },
+    {
+      "word": "tent",
+      "start": 1.04,
+      "end": 1.4
+    },
+    {
+      "word": "rests",
+      "start": 1.4,
+      "end": 1.82
+    },
+    {
+      "word": "beside",
+      "start": 1.82,
+      "end": 2.14
+    },
+    {
+      "word": "a",
+      "start": 2.14,
+      "end": 2.34
+    },
+    {
+      "word": "sturdy",
+      "start": 2.34,
+      "end": 2.62
+    },
+    {
+      "word": "chest.",
+      "start": 2.62,
+      "end": 3.24
+    }
+  ],
+  "warning": "",
+  "ttsProvider": "EasyVoice",
+  "sttModel": "whisper-large-v3-turbo",
+  "created": "2026-12-29T12:58:51.828Z"
+}
