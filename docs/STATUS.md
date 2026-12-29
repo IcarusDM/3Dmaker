@@ -7,6 +7,9 @@
 - Groq script writing and revising (lines and camera cues)
 - EasyVoice narration with Groq Whisper word timing; clips and transcripts are cached
 - Models: Grab3D, 3d.shep.bot; textures: Grab3D, Poly Haven via shep.bot
+- High quality mode (desktop): Sketchfab CC0 / CC Attribution models and Poly Haven 4K textures, in Script to
+  scene and under Assets. **Downloading from Sketchfab has not been run against the real service** (no token yet)
+- Asset credits list (project menu), written as `<video>.credits.txt` beside each MP4
 - Saving, presets, asset catalog, GLB import, MP4 export (16:9, 9:16, 1:1) with CPU limit
 
 ## Not complete
@@ -19,7 +22,9 @@
 - The library-model harbor can only be created by `tools/dawn-shep.mjs`, not from the editor
 - Each scene type is separate hand-written code
 - Web build: no AI writing, narration or model sources (they need the local server)
-- No credits list or licence warning on export
+- No licence warning on export; credits are a text file, not drawn into the video
+- High quality: only model sets and library-model harbors have a textured ground; a project holds roughly
+  55 MB of downloaded assets, so large Sketchfab models are skipped; no control to turn a badly oriented model
 - `Desktop/docs/README.md` does not yet describe the "More sources" panel
 
 ## Known flaws
@@ -32,11 +37,17 @@
 | `npm test` (editor) | 81/81 | **not rerun** after EasyVoice, Groq writing, new sources, library harbor |
 | `tests/voice_e2e.py` | 23/23 (fake services) | transcript reuse changed, not rerun |
 | `tests/grab3d_e2e.py` | 13/13 | not rerun |
+| High quality mode (2026-12-29) | search, thumbnails, matching, 4K texture, panel clicked through; download path with a stubbed service | real Sketchfab download untested |
 | "More sources" panel | never clicked through | |
 
 The owner asked on 2026-12-29 to skip testing for speed during that round.
 
 ## Licences
+High quality mode accepts only CC0 and CC Attribution 4.0 Sketchfab models (NonCommercial, NoDerivatives,
+ShareAlike, Editorial and store licences are left out). Attribution must travel with any video that shows a
+CC Attribution model. Sketchfab's developer terms (sketchfab.com/developers/terms, 4.6) expect end users to
+log in with their Sketchfab account inside an app; this app uses the owner's own API token instead, which is
+fine to try privately but should be checked before anyone else is given the app.
 Downloaded files keep a `.json` provenance record beside them. Polyfork models are "Royalty Free", not CC0:
 check their terms before making this repository public or passing files on. `Dev_Files/` videos are
 third-party reference material. Keep the repository private.

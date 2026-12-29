@@ -123,6 +123,16 @@ export function compile(script,preset,ratio,lighting){
   return p
 }
 
+// Who to credit for the downloaded assets a project actually uses.
+export function credits(p){
+  const used=new Set([...p.shots.flatMap(s=>[s.prop,...(s.cast??[])]),...Object.values(p.kit??{}).map(m=>m?.id)])
+  const assets=[...Object.entries(p.props??{}).filter(([id])=>used.has(id)).map(([,a])=>a),
+    ...(p.texture?[p.texture]:[]),...(p.model&&p.shots.some(s=>s.subject==='Imported')?[p.model]:[])].filter(a=>a.license)
+  const lines=assets.map(a=>'"'+a.name+'"'+(a.author?' by '+a.author:'')+' · '+a.license+(a.licenseUrl?' ('+a.licenseUrl+')':'')+(a.source?' · '+a.source:''))
+  if(assets.some(a=>a.source?.includes('sketchfab.com')))lines.push('Downloadable models provided by Sketchfab (https://sketchfab.com).')
+  if(assets.some(a=>a.source?.includes('polyhaven.com')))lines.push('Powered by Poly Haven (https://polyhaven.com).')
+  return [...new Set(lines)]
+}
 export function validate(p){
   if(p?.version!==1||typeof p.title!=='string'||!['16:9','9:16','1:1'].includes(p.aspect)||!Number.isInteger(p.seed)||![0,1,2,3].includes(p.trees)||!Array.isArray(p.shots)||!p.shots.length||p.shots.length>20)throw Error('Invalid 3DMaker project.')
   // Project files are untrusted: the model is fetched, so only inline data is allowed.

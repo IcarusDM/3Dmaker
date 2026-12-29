@@ -127,6 +127,24 @@ subject. **Script to scene → Add matching Grab3D models** adds one prop to eac
 Matching is simple word matching, so check the picks. The index is cached for a day and downloads are kept
 with their licence and source in `Desktop\Library\grab3d`.
 
+## High quality mode
+Desktop only. Tick **High quality** in **Script to scene**, or **High quality assets** under **Assets**.
+
+- **Models** come from [Sketchfab](https://sketchfab.com/): free, downloadable CC0 and CC Attribution models.
+  Searching needs no account; downloading needs your API token (sketchfab.com → Settings → Password & API).
+  Add it with project menu → **Sketchfab API token…** (kept in `Desktop\sketchfab.key`), or set
+  `SKETCHFAB_API_TOKEN`.
+- **Textures** are CC0 [Poly Haven](https://polyhaven.com/) ground maps at 4K (2K when the 4K file is very
+  large). Sketchfab has no separate texture library; its textures come inside the models.
+- **Script to scene** matches the objects each line names (using Grab3D's model names as the word list) and, in
+  a model set, picks a ground texture from the script. Matching is by words, so check the picks.
+- **Size:** a project holds about 55 MB of downloaded assets. Script matching takes models up to 20 MB, manual
+  search shows up to 40 MB.
+- **Credit:** project menu → **Asset credits…** lists authors and licences. MP4 export writes the same list to
+  `<video>.credits.txt`; show it wherever you publish the video.
+
+Downloads are kept with author and licence in `Desktop\Library\sketchfab`.
+
 ## CPU use
 
 - Preview playback redraws at 24 fps.

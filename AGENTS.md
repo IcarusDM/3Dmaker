@@ -23,8 +23,8 @@ then the user guide [Desktop/docs/README.md](Desktop/docs/README.md).
 - `.gitattributes` turns line-ending conversion off. Leave it that way.
 
 ## Secrets
-API keys live in `Desktop/groq.key` and `Desktop/easyvoice.key` (ignored by git) or in `GROQ_API_KEY` /
-`EASYVOICE_API_KEY`. Never print, commit or send a key anywhere else. The owner types keys into the app.
+API keys live in `Desktop/groq.key`, `Desktop/easyvoice.key` and `Desktop/sketchfab.key` (ignored by git) or in
+`GROQ_API_KEY` / `EASYVOICE_API_KEY` / `SKETCHFAB_API_TOKEN`. Never print, commit or send a key anywhere else. The owner types keys into the app.
 
 ## Run it (Windows)
 Needs Node 24, FFmpeg on PATH, and for tests Python with Playwright and Pillow.
@@ -50,7 +50,8 @@ stand-ins, so they need no key or network. `npm run catalog` rebuilds `Web/libra
 | `Desktop/src/output.js`, `voice.js` | audio mix, export, word timing |
 | `Desktop/server.mjs` | local server and API |
 | `Desktop/writer.mjs`, `voice.mjs`, `apikeys.mjs` | Groq scripts, EasyVoice + Whisper, keys |
-| `Desktop/grab3d.mjs`, `sources.mjs` | Grab3D, 3d.shep.bot, Grab3D textures |
+| `Desktop/grab3d.mjs`, `sources.mjs` | Grab3D, 3d.shep.bot, Grab3D and Poly Haven textures, zip reading |
+| `Desktop/sketchfab.mjs` | High quality mode: Sketchfab search, download, glTF → GLB |
 | `Desktop/tools/dawn-shep.mjs` | rebuilds Dawn Crossing from shep.bot models (server running) |
 
 ## Where saved work is

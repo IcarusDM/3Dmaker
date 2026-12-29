@@ -1,7 +1,7 @@
 import {createIcons,PanelsTopLeft,LayoutList,Layers,Plus,Library,BookOpen,Box,Mountain,Camera,ChevronDown,ChevronRight,Sparkles,Save,Upload,CloudCheck,Undo2,Redo2,Video,RectangleHorizontal,Orbit,Scan,Maximize,SkipBack,SkipForward,Play,Pause,Repeat2,Volume2,VolumeX,SlidersHorizontal,PanelRightClose,PanelRightOpen,Scissors,Copy,Trash2,Minus,FoldHorizontal,AudioLines,Type,Clapperboard,Eye,EyeOff,Film,Sun,Move3d,Sunset,Wind,Settings2,Waves,Palette,ArrowUp,ArrowDown,RotateCcw,FolderOpen,Download,FilePlus,Image,FileCode2,GripVertical} from 'lucide'
 import {newStage} from './stage.js'
 import {drawTitleCard,drawCallout} from './overlays.js'
-import {duration,timing,compile,validate,sceneOf,anglesFor,vehicles} from './director.js'
+import {duration,timing,compile,validate,sceneOf,anglesFor,vehicles,credits} from './director.js'
 import {makeAudio,exportVideo,exportFormats} from './output.js'
 import {VOICES,TONES,LEAD,activeVoice,spokenIndex} from './voice.js'
 const icons={PanelsTopLeft,LayoutList,Layers,Plus,Library,BookOpen,Box,Mountain,Camera,ChevronDown,ChevronRight,Sparkles,Save,Upload,CloudCheck,Undo2,Redo2,Video,RectangleHorizontal,Orbit,Scan,Maximize,SkipBack,SkipForward,Play,Pause,Repeat2,Volume2,VolumeX,SlidersHorizontal,PanelRightClose,PanelRightOpen,Scissors,Copy,Trash2,Minus,FoldHorizontal,AudioLines,Type,Clapperboard,Eye,EyeOff,Film,Sun,Move3d,Sunset,Wind,Settings2,Waves,Palette,ArrowUp,ArrowDown,RotateCcw,FolderOpen,Download,FilePlus,Image,FileCode2,GripVertical}
@@ -354,7 +354,8 @@ function voiceBlock(){
 }
 const services={
   groq:{name:'Groq',hint:'gsk_…',use:'writes scripts and times the spoken words'},
-  easyvoice:{name:'EasyVoice',hint:'ev_…',use:'speaks the captions'}
+  easyvoice:{name:'EasyVoice',hint:'ev_…',use:'speaks the captions'},
+  sketchfab:{name:'Sketchfab',hint:'API token from sketchfab.com/settings/password',use:'downloads the high-quality models',word:'API token'}
 }
 // Saves a key through the local server. Returns once the server has checked it.
 async function saveKey(which,value){
@@ -366,7 +367,7 @@ async function saveKey(which,value){
 function keyDialog(which){
   const service=services[which]
   const note={imported:'A key imported here is in use.',environment:'Using the key from your environment variables. A key imported here replaces it.',none:'No key yet.'}[desktop.keys?.[which]]??''
-  dialog(service.name+' API key','<p>'+service.name+' '+service.use+'. '+note+'</p><label>Paste your key<input id=apiKey type=password autocomplete=off spellcheck=false placeholder="'+service.hint+'"></label><p>Saved on this computer only. It is not stored in projects or shown again. Saving an empty box removes the imported key.</p>','Save key',async()=>{
+  dialog(service.name+' '+(service.word??'API key'),'<p>'+service.name+' '+service.use+'. '+note+'</p><label>Paste it here<input id=apiKey type=password autocomplete=off spellcheck=false placeholder="'+service.hint+'"></label><p>Saved on this computer only. It is not stored in projects or shown again. Saving an empty box removes the imported key.</p>','Save key',async()=>{
     await saveKey(which,$('apiKey').value)
     renderUI();paintFrame()
     say(desktop.keys[which]==='imported'?service.name+' key saved':'Imported key removed')
@@ -433,8 +434,20 @@ async function grab3d(path,init){
   return data
 }
 // Adds the models to the project and returns it; shots point at them by slug.
+// Models, textures and voices are stored inside the project, and a saved project may be 90 MB.
+const BUDGET=75e6
+const weight=p=>[...Object.values(p.props??{}).map(a=>a.data),...Object.values(p.clips??{}),p.texture?.data,p.model?.data].reduce((n,d)=>n+(d?.length??0),0)
+const propOf=m=>({name:m.name,data:m.data,license:m.license,source:m.page,...(m.author?{author:m.author,licenseUrl:m.licenseUrl??''}:{})})
+// Drops models no shot refers to any more. Undo keeps its own copy.
+function prune(target){
+  const used=new Set([...target.shots.flatMap(s=>[s.prop,...(s.cast??[])]),...Object.values(target.kit??{}).map(m=>m?.id)])
+  target.props=Object.fromEntries(Object.entries(target.props??{}).filter(([id])=>used.has(id)))
+}
+const fits=(target,model)=>!!target.props?.[model.slug]||weight(target)+model.data.length<=BUDGET
 function withProp(target,index,model){
-  target.props={...target.props,[model.slug]:{name:model.name,data:model.data,license:model.license,source:model.page}}
+  prune(target)
+  if(!fits(target,model))return say('The project is full: '+model.name+' is too large to add')
+  target.props={...target.props,[model.slug]:propOf(model)}
   if(target.scene!=='set'){target.shots[index].prop=model.slug;return}
   const already=target.shots[index].cast.includes(model.slug)
   if(!already&&target.shots[index].cast.length>=8)return say('A set holds 8 models')
@@ -458,7 +471,7 @@ function bindGrab3d(){
       const at=selected,model=await grab3d('model/'+el.dataset.grab)
       if(el.dataset.use==='subject'&&!modelSet()){
         const bytes=await (await fetch(model.data)).blob()
-        loadModel(new File([bytes],model.slug+'.glb'))
+        loadModel(new File([bytes],model.slug+'.glb'),propOf(model))
       }else edit(()=>withProp(project,at,model))
     }catch(err){say(err.message);el.disabled=false}
   })
@@ -501,6 +514,61 @@ function bindSources(){
     }catch(err){say(err.message);el.disabled=false}
   })
 }
+// High quality mode: free Sketchfab models and Poly Haven textures at 4K.
+let highQuality=false,hqKind='model',hqQuery='',hqResults=null
+async function sketchfab(path,init){
+  const res=await fetch('api/sketchfab/'+path,init)
+  const data=await res.json().catch(()=>({}))
+  if(!res.ok)throw Error(data.error||'Sketchfab request failed')
+  return data
+}
+const hqToggle=()=>desktop?'<label class=row>High quality assets<input type=checkbox id=hqMode'+(highQuality?' checked':'')+'></label>':''
+function hqSection(){
+  const texture=hqKind==='texture'
+  const rows=(hqResults??[]).map((m,i)=>'<div class=grab><img alt="" loading=lazy src="'+(texture?'api/sources/thumb/'+m.thumb:'api/sketchfab/thumb/'+m.uid)+'"><span><strong>'+escape(m.name)+'</strong><small>'+escape((m.author?m.author+' · ':'')+m.license)+(texture?'':' · '+(m.bytes/1048576).toFixed(1)+' MB'+(m.resolution?' · '+m.resolution+' px':''))+'</small><span>'+
+    (texture?'<button class=outline data-hq="'+i+'">Use on ground</button>':'<button class=outline data-hq="'+i+'" data-use=prop title="Place beside the subject in this shot">Add prop</button><button class=outline data-hq="'+i+'" data-use=subject title="Replace the subject of this shot">Use</button>')+'</span></span></div>').join('')
+  return '<div class=headerline><strong>High quality</strong></div>'+(desktop.sketchfab?'':'<button class="outline wide" id=hqToken>Add Sketchfab API token</button>')+
+    '<form id=hqForm class=grabsearch><select id=hqKind aria-label="Asset type"><option value=model'+(texture?'':' selected')+'>Sketchfab models</option><option value=texture'+(texture?' selected':'')+'>Poly Haven 4K textures</option></select><input id=hqQuery aria-label="Search high quality assets" maxlength=60 placeholder="'+(texture?'grass, sand, snow…':'barrel, tent, dog…')+'" value="'+escape(hqQuery)+'"><button class=outline>Search</button></form>'+
+    rows+(hqResults&&!hqResults.length?'<p class=hint>Nothing found.</p>':'')+'<p class=hint>Downloadable models are provided by Sketchfab (CC0 and CC Attribution only). Textures are CC0, powered by Poly Haven. Authors are listed under Asset credits in the project menu.</p>'
+}
+function bindHq(){
+  if($('hqMode'))$('hqMode').onchange=e=>{highQuality=e.target.checked;sidebar();paintFrame()}
+  if($('hqToken'))click('hqToken',()=>keyDialog('sketchfab'))
+  if(!$('hqForm'))return
+  $('hqKind').onchange=()=>{hqKind=$('hqKind').value;hqResults=null;sidebar();paintFrame()}
+  $('hqForm').onsubmit=async e=>{
+    e.preventDefault()
+    hqQuery=$('hqQuery').value.trim()
+    say('Searching…')
+    try{
+      hqResults=hqKind==='texture'?await fromSources('search?source=polyhaven-texture&q='+encodeURIComponent(hqQuery)):await sketchfab('search?q='+encodeURIComponent(hqQuery))
+      sidebar();paintFrame()
+    }catch(err){say(err.message)}
+  }
+  $('side').querySelectorAll('[data-hq]').forEach(el=>el.onclick=async()=>{
+    el.disabled=true
+    try{
+      const at=selected,pick=hqResults[el.dataset.hq]
+      say('Downloading '+pick.name+'…')
+      if(hqKind==='texture'){
+        const asset=await fromSources('asset?source=polyhaven-texture&id='+encodeURIComponent(pick.id))
+        if(!modelSet()&&!project.kit)say('Saved. This scene has no textured ground to show it.')
+        edit(()=>project.texture=propOf(asset))
+      }else{
+        const model=await sketchfab('model/'+pick.uid)
+        if(el.dataset.use==='subject'&&!modelSet()){
+          const bytes=await (await fetch(model.data)).blob()
+          loadModel(new File([bytes],model.slug+'.glb'),propOf(model))
+        }else if(project.kit)say('This scene is already built from a model kit')
+        else edit(()=>withProp(project,at,model))
+      }
+    }catch(err){say(err.message);el.disabled=false}
+  })
+}
+function creditsDialog(){
+  const text=credits(project).join('\n')
+  dialog('Asset credits','<p>CC Attribution assets must be credited wherever the video is shown. MP4 export writes this list beside the video.</p><textarea rows=10 readonly id=creditText aria-label="Asset credits">'+escape(text||'No downloaded assets are used in this project.')+'</textarea>','Copy',async()=>navigator.clipboard.writeText(text))
+}
 function sidebar(){
   sections()
   const shots=project.shots
@@ -531,11 +599,12 @@ function sidebar(){
     set('side','<div class=headerline><strong>Project library</strong></div><button class="outline wide" id=loadAsset>'+icon('upload')+'Import GLB</button>'+
       presets.map(([label,index],i)=>'<button class=asset data-asset="'+i+'"><img alt="" src="'+thumb({...starter().shots[index],light:shot().light},i)+'">'+label+'</button>').join('')+
       (project.model?'<button class=asset id=custom>'+icon('box')+escape(project.model.name)+'</button>':'')+
-      librarySection('template','Templates')+librarySection('model','Saved models')+grab3dSection()+sourcesSection()+
+      librarySection('template','Templates')+librarySection('model','Saved models')+hqToggle()+(highQuality?hqSection():grab3dSection()+sourcesSection())+
       '<p class=hint>Shot presets restage the current shot. A template replaces the sequence (undo restores it). '+(modelSet()?'Grab3D models join the set from this shot on.':'Models travel along the '+(traffic()?'road route':'boat path')+'.')+'</p>')
     click('loadAsset',()=>$('glb').click())
     bindGrab3d()
     bindSources()
+    bindHq()
     $('side').querySelectorAll('[data-library]').forEach(el=>el.onclick=()=>useAsset(catalog.find(a=>a.id===el.dataset.library)).catch(e=>say(e.message)))
     if($('custom'))click('custom',()=>updateShot({subject:'Imported',camera:traffic()?'Tracking':'Wide'}))
     $('side').querySelectorAll('[data-asset]').forEach(el=>el.onclick=()=>{
@@ -736,11 +805,16 @@ const sceneNames={harbor:'Harbor crossing',traffic:'Traffic story',set:'Model se
 const screenplay=p=>p.shots.map(s=>'['+s.camera+'] '+s.line).join('\n')
 function director(){
   const scenes=Object.entries(sceneNames).map(([id,label])=>'<option value='+id+(id===sceneOf(project)?' selected':'')+'>'+label+'</option>').join('')
-  dialog('Script to scene','<p>Shots are staged by a local rule-based planner (not AI).</p><label>Scene type<select id=sceneType>'+scenes+'</select></label>'+(desktop?'<label>Ask AI to write or change the script (Groq)<input id=aiPrompt maxlength=1000 placeholder="a spooky night hunt for treasure"></label><div class=row><button type=button class=outline id=aiWrite>Write new</button><button type=button class=outline id=aiRevise>Change current</button></div>'+(desktop.writer?'':'<label>Groq API key (saved on this computer only)<input id=aiKey type=password autocomplete=off placeholder="gsk_…"></label>'):'')+'<label>One line per shot<textarea id=script rows=6 maxlength=3000 placeholder="Write your script…">'+escape(screenplay(project))+'</textarea></label><label>Lighting<select id=lighting>'+opts(['Sunset','Daylight','Moonlight'],shot().light)+'</select></label><label>Format<select id=format>'+opts(['16:9','9:16','1:1'],project.aspect)+'</select></label>'+(desktop?'<label class=row>Add matching Grab3D models<input type=checkbox id=useGrab></label>':'')+'<p id=cues></p><p>The new sequence replaces the current edit. You can undo it.</p>','Generate shots',async()=>{
+  dialog('Script to scene','<p>Shots are staged by a local rule-based planner (not AI).</p><label>Scene type<select id=sceneType>'+scenes+'</select></label>'+(desktop?'<label>Ask AI to write or change the script (Groq)<input id=aiPrompt maxlength=1000 placeholder="a spooky night hunt for treasure"></label><div class=row><button type=button class=outline id=aiWrite>Write new</button><button type=button class=outline id=aiRevise>Change current</button></div>'+(desktop.writer?'':'<label>Groq API key (saved on this computer only)<input id=aiKey type=password autocomplete=off placeholder="gsk_…"></label>'):'')+'<label>One line per shot<textarea id=script rows=6 maxlength=3000 placeholder="Write your script…">'+escape(screenplay(project))+'</textarea></label><label>Lighting<select id=lighting>'+opts(['Sunset','Daylight','Moonlight'],shot().light)+'</select></label><label>Format<select id=format>'+opts(['16:9','9:16','1:1'],project.aspect)+'</select></label>'+(desktop?'<label class=row>Add matching Grab3D models<input type=checkbox id=useGrab></label><label class=row>High quality (Sketchfab models, 4K ground texture)<input type=checkbox id=useHq'+(highQuality?' checked':'')+'></label>'+(desktop.sketchfab?'':'<label id=sfRow'+(highQuality?'':' hidden')+'>Sketchfab API token (saved on this computer only)<input id=sfKey type=password autocomplete=off spellcheck=false></label>'):'')+'<p id=cues></p><p>The new sequence replaces the current edit. You can undo it.</p>','Generate shots',async()=>{
     const type=$('sceneType').value
     const preset=type===sceneOf(project)?{...bases[type],seed:project.seed,trees:project.trees,sound:project.sound}:bases[type]
     const result=compile($('script').value,preset,$('format').value,$('lighting').value)
-    delete result.props;delete result.clips
+    delete result.props;delete result.clips;delete result.texture
+    highQuality=!!$('useHq')?.checked
+    if(highQuality&&!desktop.sketchfab){
+      if(!$('sfKey').value)throw Error('Paste your Sketchfab API token for high quality mode')
+      await saveKey('sketchfab',$('sfKey').value)
+    }
     for(const s of result.shots){delete s.prop;delete s.voice}
     if(desktop){
       const response=await fetch('api/presets',{method:'POST',body:JSON.stringify(result)})
@@ -749,21 +823,27 @@ function director(){
     let added=0,note=''
     if(type==='set'){
       if(!desktop)throw Error('Model sets need the desktop app')
-      added=await castSet(result)
-      if(!added)throw Error('No Grab3D model matches this script. Name objects such as barrel, campfire or tent.')
-    }else if($('useGrab')?.checked){
+      added=await castSet(result,highQuality?hqModels:grabModels)
+      if(!added)throw Error('No model matches this script. Name objects such as barrel, campfire or tent.')
+    }else if(highQuality||$('useGrab')?.checked){
       // A lookup failure still produces the storyboard.
       try{
-        const found=await grab3d('match',{method:'POST',body:JSON.stringify({lines:result.shots.map(s=>s.line)})}),models={}
+        const from=highQuality?hqModels:grabModels,found=await from.match(result.shots.map(s=>s.line)),models={}
         for(const [i,m] of found.entries())if(m){
-          models[m.slug]??=await grab3d('model/'+m.slug)
-          withProp(result,i,models[m.slug]);added++
+          models[from.id(m)]??=await from.load(m)
+          const model=models[from.id(m)]
+          if(!fits(result,model)){note=' · some models were too large to include';continue}
+          withProp(result,i,model);added++
         }
       }catch(e){note=' · '+e.message}
     }
+    if(highQuality&&type==='set'){
+      try{result.texture=await groundTexture($('script').value)}catch(e){note+=' · '+e.message}
+    }
     replaceProject(result)
-    say('Storyboard generated · '+result.shots.length+' shots'+($('useGrab')?.checked?' · '+added+' with Grab3D models':'')+note)
+    say('Storyboard generated · '+result.shots.length+' shots'+(highQuality||$('useGrab')?.checked?' · '+added+' with '+(highQuality?'Sketchfab':'Grab3D')+' models':'')+note)
   })
+  if($('useHq'))$('useHq').onchange=e=>{if($('sfRow'))$('sfRow').hidden=!e.target.checked}
   const cues=()=>$('cues').textContent='Camera cues override automatic framing: '+anglesFor(bases[$('sceneType').value]).map(c=>'['+c+']').join(' ')
   const askAI=async revise=>{
     const prompt=$('aiPrompt').value.trim()
@@ -794,26 +874,45 @@ function director(){
   }
   cues()
 }
-// Finds a Grab3D model for each thing a line names and builds the set up shot by shot.
-async function castSet(result){
+// Where generated scenes take their models from.
+const grabModels={id:m=>m.slug,load:m=>grab3d('model/'+m.slug),
+  match:lines=>grab3d('match',{method:'POST',body:JSON.stringify({lines})})}
+const hqModels={id:m=>m.uid,load:m=>{say('Downloading '+m.name+'…');return sketchfab('model/'+m.uid)},
+  match:lines=>sketchfab('match',{method:'POST',body:JSON.stringify({lines})})}
+// A 4K CC0 ground that suits the words of the script.
+async function groundTexture(script){
+  const query=[[/snow|ice|winter|frozen/i,'snow'],[/sand|beach|desert|dune/i,'sand'],[/street|city|road|pavement/i,'asphalt'],[/cave|mountain|rock|cliff/i,'rock'],[/mud|swamp|marsh/i,'mud']].find(([re])=>re.test(script))?.[1]??'forest ground'
+  const [first]=await fromSources('search?source=polyhaven-texture&q='+encodeURIComponent(query))
+  if(!first)throw Error('No ground texture found')
+  return propOf(await fromSources('asset?source=polyhaven-texture&id='+encodeURIComponent(first.id)))
+}
+// Finds a model for each thing a line names and builds the set up shot by shot.
+async function castSet(result,from){
   const parts=result.shots.map(s=>s.line.split(/,|\band\b|\bbeside\b|\bnear\b|\bby\b/i).filter(x=>x.trim()).slice(0,3))
   const phrases=parts.flat(),found=[]
-  for(let i=0;i<phrases.length;i+=20)found.push(...await grab3d('match',{method:'POST',body:JSON.stringify({lines:phrases.slice(i,i+20)})}))
-  const order=[],models={}
+  for(let i=0;i<phrases.length;i+=20)found.push(...await from.match(phrases.slice(i,i+20)))
+  const order=[],models={},ids=new Map()
+  let size=0
   let at=0,focus=''
   for(const [i,s] of result.shots.entries()){
     const matches=found.slice(at,at+=parts[i].length).filter(Boolean)
     s.enter=false
     for(const m of matches){
-      if(order.includes(m.slug)||order.length>=8)continue
-      models[m.slug]??=await grab3d('model/'+m.slug)
-      order.push(m.slug)
-      if(!s.enter){focus=m.slug;s.enter=true}
+      const known=ids.get(from.id(m))
+      if(known||order.length>=8)continue
+      const model=await from.load(m)
+      // Stop adding before the project grows too large to save.
+      if(size+model.data.length>BUDGET*.9)continue
+      size+=model.data.length
+      ids.set(from.id(m),model.slug)
+      models[model.slug]=model
+      order.push(model.slug)
+      if(!s.enter){focus=model.slug;s.enter=true}
     }
-    if(!s.enter&&matches.length&&order.includes(matches[0].slug))focus=matches[0].slug
+    if(!s.enter&&matches.length&&ids.has(from.id(matches[0])))focus=ids.get(from.id(matches[0]))
     s.cast=[...order];s.focus=focus
   }
-  result.props=Object.fromEntries(order.map(id=>[id,{name:models[id].name,data:models[id].data,license:models[id].license,source:models[id].page}]))
+  result.props=Object.fromEntries(order.map(id=>[id,propOf(models[id])]))
   return order.length
 }
 async function openStored(kind){
@@ -830,7 +929,7 @@ function openProject(file){
   if(!file)return
   file.text().then(t=>replaceProject(JSON.parse(t))).catch(e=>say(e.message))
 }
-function loadModel(file){
+function loadModel(file,meta){
   if(!file)return
   if(modelSet())return say('In a model set, add models from the Grab3D library')
   if(file.size>55*1024*1024)return say('The import limit is 55 MB.')
@@ -842,7 +941,7 @@ function loadModel(file){
       await stage.load(bytes)
       for(const k of Object.keys(images))delete images[k]
       edit(()=>{
-        project.model={name:file.name,data:reader.result}
+        project.model={name:file.name,...meta,data:reader.result}
         shot().subject='Imported'
         shot().camera=traffic()?'Tracking':'Wide'
         stage.activeModel=project.model
@@ -857,7 +956,8 @@ function bind(){
   click('project',()=>menu($('project'),[
     ['Rename project',()=>dialog('Rename project','<label>Project name<input id=newTitle maxlength=70 value="'+escape(project.title)+'"></label>','Rename',()=>edit(()=>project.title=$('newTitle').value.trim()||'New project'))],
     ['Open project…',()=>$('openFile').click()],
-    ...(desktop?[['Groq API key…',()=>keyDialog('groq')],['EasyVoice API key…',()=>keyDialog('easyvoice')]]:[]),
+    ...(desktop?[['Groq API key…',()=>keyDialog('groq')],['EasyVoice API key…',()=>keyDialog('easyvoice')],['Sketchfab API token…',()=>keyDialog('sketchfab')]]:[]),
+    ['Asset credits…',creditsDialog],
     ...(desktop?[['Open saved project…',()=>openStored('projects')],['Open generated preset…',()=>openStored('presets')]]:[]),
     ['Download project',()=>download(new Blob([json()],{type:'application/json'}),safeName()+'.maker')],
     ['Load example',()=>replaceProject(structuredClone(bases.harbor))],
@@ -953,6 +1053,8 @@ async function runExport(long,format,cpu){
       onProgress:(value,text)=>{$('bar2').value=value;$('status').textContent=text}})
     if(result.blob){
       download(result.blob,result.name)
+      const owed=credits(project)
+      if(owed.length)download(new Blob([owed.join('\n')],{type:'text/plain'}),result.name+'.credits.txt')
       say('Downloaded '+result.name)
       modal.close()
     }else{

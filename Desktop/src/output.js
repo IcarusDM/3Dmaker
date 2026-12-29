@@ -1,6 +1,6 @@
 // Audio synthesis and video export. The soundtrack is procedural (no recordings or AI):
 // the same project always produces the same samples, so preview and export match.
-import {duration} from './director.js'
+import {credits,duration} from './director.js'
 import {mixVoices} from './voice.js'
 import {seed} from './scenery.js'
 
@@ -152,7 +152,7 @@ const sleep=ms=>new Promise(ok=>setTimeout(ok,ms))
 async function encodeOnServer({project,render,canvas,captions,width,height,fps,name,signal,onProgress,cpu='balanced'}){
   const level=CPU_LEVELS[cpu]??CPU_LEVELS.balanced
   const frames=Math.max(1,Math.round(duration(project)*fps))
-  const {id}=await api('api/export',{method:'POST',body:JSON.stringify({width,height,fps,frames,name,sound:!!project.sound,cpu:level.threads}),signal})
+  const {id}=await api('api/export',{method:'POST',body:JSON.stringify({width,height,fps,frames,name,sound:!!project.sound,cpu:level.threads,credits:credits(project).join('\n')}),signal})
   try{
     if(project.sound){
       onProgress(0,'Synthesizing audio…')

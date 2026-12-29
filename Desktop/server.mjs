@@ -14,6 +14,7 @@ import {provider} from './apikeys.mjs'
 import {createWriter} from './writer.mjs'
 import {createSources} from './sources.mjs'
 import {createGrab3d} from './grab3d.mjs'
+import {createSketchfab} from './sketchfab.mjs'
 import {cpus,setPriority,constants as osConstants} from 'node:os'
 
 const root=path.dirname(fileURLToPath(import.meta.url))
@@ -35,10 +36,13 @@ const keys={
   easyvoice:provider({name:'EasyVoice',base:process.env.EASYVOICE_BASE_URL||'https://easyvoice.ae/api/v1',env:'EASYVOICE_API_KEY',file:process.env.EASYVOICE_KEY_FILE||path.join(root,'easyvoice.key'),
     check:(base,key)=>fetch(base+'/audio/speech',{method:'POST',headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},body:JSON.stringify({input:'Ok',voice:'af_heart',response_format:'wav'}),signal:AbortSignal.timeout(30_000)})})
 }
+keys.sketchfab=provider({name:'Sketchfab',base:'https://api.sketchfab.com/v3',env:'SKETCHFAB_API_TOKEN',file:process.env.SKETCHFAB_KEY_FILE||path.join(root,'sketchfab.key'),
+  check:(base,key)=>fetch(base+'/me',{headers:{Authorization:'Token '+key},signal:AbortSignal.timeout(20_000)})})
+const sketchfab=createSketchfab({cacheDir:path.join(data,'Library','sketchfab'),token:keys.sketchfab.key,vocabulary:()=>grab3d.names()})
 const voice=createVoice({cacheDir:path.join(data,'Library','voice'),easyvoice:keys.easyvoice,groq:keys.groq})
 const write=createWriter({groq:keys.groq})
 const sources=createSources({cacheDir:path.join(data,'Library','sources')})
-const keyStatus=async()=>({voice:!!await keys.easyvoice.key(),writer:!!await keys.groq.key(),keys:{groq:await keys.groq.source(),easyvoice:await keys.easyvoice.source()}})
+const keyStatus=async()=>({voice:!!await keys.easyvoice.key(),writer:!!await keys.groq.key(),sketchfab:!!await keys.sketchfab.key(),keys:{groq:await keys.groq.source(),easyvoice:await keys.easyvoice.source(),sketchfab:await keys.sketchfab.source()}})
 const ffmpeg=process.env.FFMPEG||'ffmpeg',ffprobe=process.env.FFPROBE||'ffprobe'
 const hasFfmpeg=await new Promise(ok=>execFile(ffmpeg,['-version'],e=>ok(!e)))
 
@@ -146,14 +150,14 @@ const probe=target=>new Promise((ok,fail)=>execFile(ffprobe,['-v','error','-show
 async function exportRoute(req,res,parts,url){
   if(!hasFfmpeg)throw new Reject(503,'FFmpeg was not found on PATH')
   if(parts.length===2&&req.method==='POST'){
-    const o=parse(await body(req,10_000))
+    const o=parse(await body(req,60_000))
     const even=n=>Number.isInteger(n)&&n>=2&&n<=1920&&n%2===0
     if(!even(o.width)||!even(o.height)||![24,30].includes(o.fps)||!Number.isInteger(o.frames)||o.frames<1||o.frames>18000)throw new Reject(400,'Invalid export settings')
     if(jobs.size>=2)throw new Reject(429,'Another export is already running')
     await mkdir(dirs.exports,{recursive:true})
     const id=randomUUID(),temp=await mkdtemp(path.join(tmpdir(),'3dmaker-'))
     const name=safe(o.name)+'-'+stamp()+'-'+id.slice(0,4)+'.mp4'
-    jobs.set(id,{temp,fps:o.fps,frames:o.frames,sound:!!o.sound,next:0,name,threads:threadsFor([.3,.5,1].includes(o.cpu)?o.cpu:.5),output:path.join(temp,'out.mp4')})
+    jobs.set(id,{temp,fps:o.fps,frames:o.frames,sound:!!o.sound,next:0,name,credits:typeof o.credits==='string'?o.credits.slice(0,20_000):'',threads:threadsFor([.3,.5,1].includes(o.cpu)?o.cpu:.5),output:path.join(temp,'out.mp4')})
     return send(res,200,{id})
   }
   const id=parts[2],job=jobs.get(id)
@@ -187,6 +191,7 @@ async function exportRoute(req,res,parts,url){
     const target=path.join(dirs.exports,job.name)
     // The temp folder may be on another drive, so copy instead of rename.
     await writeFile(target,await readFile(job.output),{flag:'wx'})
+    if(job.credits)await writeFile(target.replace(/\.mp4$/,'.credits.txt'),job.credits)
     const info=await probe(target)
     await dispose(id)
     return send(res,200,{path:target,url:'api/exports/'+encodeURIComponent(path.basename(target)),probe:info})
@@ -223,6 +228,13 @@ async function route(req,res){
     if(kind==='sources'&&name==='asset'&&req.method==='GET')return send(res,200,await sources.asset(url.searchParams.get('source'),url.searchParams.get('id')??''))
     if(kind==='sources'&&name==='thumb'&&parts[3]&&req.method==='GET'){
       const {bytes,type}=await sources.thumb(parts[3])
+      return send(res,200,bytes,type)
+    }
+    if(kind==='sketchfab'&&name==='search'&&req.method==='GET')return send(res,200,await sketchfab.search(url.searchParams.get('q')??''))
+    if(kind==='sketchfab'&&name==='match'&&req.method==='POST')return send(res,200,await sketchfab.match(parse(await body(req,10_000))?.lines))
+    if(kind==='sketchfab'&&name==='model'&&parts[3]&&req.method==='GET')return send(res,200,await sketchfab.model(parts[3]))
+    if(kind==='sketchfab'&&name==='thumb'&&parts[3]&&req.method==='GET'){
+      const {bytes,type}=await sketchfab.thumb(parts[3])
       return send(res,200,bytes,type)
     }
     if(kind==='export')return exportRoute(req,res,parts,url)

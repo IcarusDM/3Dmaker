@@ -86,6 +86,7 @@ export function createGrab3d({cacheDir}){
   const brief=m=>({slug:m.slug,name:m.name,license:m.license,bytes:m.bytes,page:m.page,ai:m.ai})
 
   return {
+    names:async()=>(await models()).map(m=>({name:m.name,ai:m.ai})),
     async search(query){
       const terms=wordsOf(query).map(singular)
       if(!terms.length)return []
