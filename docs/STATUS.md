@@ -1,6 +1,11 @@
 # Status (2026-12-29)
 
 ## Works
+- **New project from one prompt** (desktop): description, length, format, quality and narrator in; Groq plans
+  the script, shots and objects with real sizes, Groq picks each model from search results, then models,
+  ground, title card and narration are staged. Progress and cancel. A review screen swaps one model, re-records
+  one line or redoes one shot, and export happens only on approval. The plan is saved as `project.plan`
+  (scene-independent) with `project.casting`. Clearing setting only; no character actions
 - Storyboard, timeline, shot add/split/duplicate/reorder/delete, camera presets
 - Scenes: harbor, traffic, model set, and a harbor built from library models (Dawn Crossing)
 - Captions with word highlight, title cards, callouts, ambient sound, ducking under narration
@@ -31,10 +36,17 @@
 - Dawn Crossing underwater shot: the boat model's dry-dock stands show, and the seabed rocks look like they float
 - Model matching is by words only ("a tent" picks a circus tent)
 
+## One-prompt limits (seen on 2026-12-29)
+- Narration can still imply movement or arrangements the clearing cannot show
+- Wide shots make small objects small; placement is by size group, not by what the story says
+- Lengths run 10 to 20 percent over the request, because shots are fitted to the speech
+- An object with no suitable search result is left out and named in a message
+
 ## Verification
 | Check | Last result | Since then |
 | --- | --- | --- |
 | `npm test` (editor) | 81/81 | **not rerun** after EasyVoice, Groq writing, new sources, library harbor |
+| One-prompt (2026-12-29) | real runs in High and Standard; rewrite, redo, swap and cancel; MP4s exported and frames checked (High) | long suites not run; 9:16 and 1:1 not tried; no Standard export |
 | `tests/voice_e2e.py` | 23/23 (fake services) | transcript reuse changed, not rerun |
 | `tests/grab3d_e2e.py` | 13/13 | not rerun |
 | High quality mode (2026-12-29) | search, thumbnails, matching, 4K texture, panel clicked through; download path with a stubbed service | — |

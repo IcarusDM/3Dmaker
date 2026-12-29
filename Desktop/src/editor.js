@@ -1,5 +1,6 @@
 import {createIcons,PanelsTopLeft,LayoutList,Layers,Plus,Library,BookOpen,Box,Mountain,Camera,ChevronDown,ChevronRight,Sparkles,Save,Upload,CloudCheck,Undo2,Redo2,Video,RectangleHorizontal,Orbit,Scan,Maximize,SkipBack,SkipForward,Play,Pause,Repeat2,Volume2,VolumeX,SlidersHorizontal,PanelRightClose,PanelRightOpen,Scissors,Copy,Trash2,Minus,FoldHorizontal,AudioLines,Type,Clapperboard,Eye,EyeOff,Film,Sun,Move3d,Sunset,Wind,Settings2,Waves,Palette,ArrowUp,ArrowDown,RotateCcw,FolderOpen,Download,FilePlus,Image,FileCode2,GripVertical} from 'lucide'
 import {newStage} from './stage.js'
+import {newOnePrompt} from './oneprompt.js'
 import {drawTitleCard,drawCallout} from './overlays.js'
 import {duration,timing,compile,validate,sceneOf,anglesFor,vehicles,credits} from './director.js'
 import {makeAudio,exportVideo,exportFormats} from './output.js'
@@ -36,6 +37,7 @@ function say(msg){
 }
 function dialog(title,body,action,fn){
   const modal=$('modal')
+  modal.className=''
   modal.innerHTML='<h2>'+title+'</h2>'+body+'<div class=row><div class=push></div><button class=outline id=cancel>Cancel</button><button class=primary id=accept>'+action+'</button></div>'
   click('cancel',()=>modal.close())
   click('accept',async()=>{
@@ -950,10 +952,18 @@ function loadModel(file,meta){
   }
   reader.readAsDataURL(file)
 }
+const onePrompt=newOnePrompt({$,escape,say,opts,propOf,prune,weight,thumb,exportDialog:()=>exportDialog(),budget:BUDGET,
+  grounds:{forest:'forest ground',grass:'grass',snow:'snow',sand:'sand',rock:'rock',mud:'mud',asphalt:'asphalt'},
+  desktop:()=>desktop,project:()=>project,template:()=>structuredClone(bases.set.shots[0]),
+  replace:p=>replaceProject(p),
+  edit:fn=>edit(()=>fn(project)),
+  async ready(){await stage.ready;await Promise.all(stage.loadingProps?.values()??[])}})
 function bind(){
+  click('newProject',onePrompt.start)
   click('undo',()=>undo(history,future));click('redo',()=>undo(future,history))
   click('director',director)
   click('project',()=>menu($('project'),[
+    ...(desktop?[['New project from one prompt…',onePrompt.start],...(project.plan?[['Review shots…',onePrompt.review]]:[])]:[]),
     ['Rename project',()=>dialog('Rename project','<label>Project name<input id=newTitle maxlength=70 value="'+escape(project.title)+'"></label>','Rename',()=>edit(()=>project.title=$('newTitle').value.trim()||'New project'))],
     ['Open project…',()=>$('openFile').click()],
     ...(desktop?[['Groq API key…',()=>keyDialog('groq')],['EasyVoice API key…',()=>keyDialog('easyvoice')],['Sketchfab API token…',()=>keyDialog('sketchfab')]]:[]),

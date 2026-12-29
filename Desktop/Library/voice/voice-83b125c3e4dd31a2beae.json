@@ -1,0 +1,106 @@
+{
+  "id": "voice-83b125c3e4dd31a2beae",
+  "text": "Beside them, a metal bucket holds a coiled fishing rod.",
+  "voice": "af_heart",
+  "direction": "neutral",
+  "duration": 3.775,
+  "words": [
+    [
+      0.3,
+      0.62
+    ],
+    [
+      0.62,
+      0.96
+    ],
+    [
+      0.96,
+      1.2
+    ],
+    [
+      1.2,
+      1.42
+    ],
+    [
+      1.42,
+      1.72
+    ],
+    [
+      1.72,
+      2.06
+    ],
+    [
+      2.06,
+      2.24
+    ],
+    [
+      2.24,
+      2.56
+    ],
+    [
+      2.56,
+      2.8
+    ],
+    [
+      2.8,
+      3.34
+    ]
+  ],
+  "synced": true,
+  "heard": [
+    {
+      "word": "Beside",
+      "start": 0.3,
+      "end": 0.62
+    },
+    {
+      "word": "them,",
+      "start": 0.62,
+      "end": 0.96
+    },
+    {
+      "word": "a",
+      "start": 0.96,
+      "end": 1.2
+    },
+    {
+      "word": "metal",
+      "start": 1.2,
+      "end": 1.42
+    },
+    {
+      "word": "bucket",
+      "start": 1.42,
+      "end": 1.72
+    },
+    {
+      "word": "holds",
+      "start": 1.72,
+      "end": 2.06
+    },
+    {
+      "word": "a",
+      "start": 2.06,
+      "end": 2.24
+    },
+    {
+      "word": "coiled",
+      "start": 2.24,
+      "end": 2.56
+    },
+    {
+      "word": "fishing",
+      "start": 2.56,
+      "end": 2.8
+    },
+    {
+      "word": "rod.",
+      "start": 2.8,
+      "end": 3.34
+    }
+  ],
+  "warning": "",
+  "ttsProvider": "EasyVoice",
+  "sttModel": "whisper-large-v3-turbo",
+  "created": "2026-12-29T13:03:10.941Z"
+}

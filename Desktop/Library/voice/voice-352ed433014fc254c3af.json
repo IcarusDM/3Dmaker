@@ -1,0 +1,97 @@
+{
+  "id": "voice-352ed433014fc254c3af",
+  "text": "Evening whispers linger, inviting stories around the silent camp.",
+  "voice": "bm_daniel",
+  "direction": "neutral",
+  "duration": 4.4,
+  "words": [
+    [
+      0.26,
+      0.6
+    ],
+    [
+      0.6,
+      0.9
+    ],
+    [
+      0.9,
+      1.6
+    ],
+    [
+      1.6,
+      2.02
+    ],
+    [
+      2.02,
+      2.54
+    ],
+    [
+      2.54,
+      2.9
+    ],
+    [
+      2.9,
+      3.08
+    ],
+    [
+      3.08,
+      3.42
+    ],
+    [
+      3.42,
+      3.84
+    ]
+  ],
+  "synced": true,
+  "heard": [
+    {
+      "word": "Evening",
+      "start": 0.26,
+      "end": 0.6
+    },
+    {
+      "word": "whispers",
+      "start": 0.6,
+      "end": 0.9
+    },
+    {
+      "word": "linger,",
+      "start": 0.9,
+      "end": 1.6
+    },
+    {
+      "word": "inviting",
+      "start": 1.6,
+      "end": 2.02
+    },
+    {
+      "word": "stories",
+      "start": 2.02,
+      "end": 2.54
+    },
+    {
+      "word": "around",
+      "start": 2.54,
+      "end": 2.9
+    },
+    {
+      "word": "the",
+      "start": 2.9,
+      "end": 3.08
+    },
+    {
+      "word": "silent",
+      "start": 3.08,
+      "end": 3.42
+    },
+    {
+      "word": "camp.",
+      "start": 3.42,
+      "end": 3.84
+    }
+  ],
+  "warning": "",
+  "ttsProvider": "EasyVoice",
+  "sttModel": "whisper-large-v3-turbo",
+  "created": "2026-12-29T12:59:46.815Z"
+}

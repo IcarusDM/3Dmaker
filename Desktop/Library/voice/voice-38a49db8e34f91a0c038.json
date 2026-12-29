@@ -1,0 +1,97 @@
+{
+  "id": "voice-38a49db8e34f91a0c038",
+  "text": "A curious red fox peers from near the tent.",
+  "voice": "bm_daniel",
+  "direction": "neutral",
+  "duration": 3.425,
+  "words": [
+    [
+      0.22,
+      0.34
+    ],
+    [
+      0.34,
+      0.8
+    ],
+    [
+      0.8,
+      1.08
+    ],
+    [
+      1.08,
+      1.42
+    ],
+    [
+      1.42,
+      1.78
+    ],
+    [
+      1.78,
+      2.02
+    ],
+    [
+      2.02,
+      2.28
+    ],
+    [
+      2.28,
+      2.44
+    ],
+    [
+      2.44,
+      2.8
+    ]
+  ],
+  "synced": true,
+  "heard": [
+    {
+      "word": "A",
+      "start": 0.22,
+      "end": 0.34
+    },
+    {
+      "word": "curious",
+      "start": 0.34,
+      "end": 0.8
+    },
+    {
+      "word": "red",
+      "start": 0.8,
+      "end": 1.08
+    },
+    {
+      "word": "fox",
+      "start": 1.08,
+      "end": 1.42
+    },
+    {
+      "word": "peers",
+      "start": 1.42,
+      "end": 1.78
+    },
+    {
+      "word": "from",
+      "start": 1.78,
+      "end": 2.02
+    },
+    {
+      "word": "near",
+      "start": 2.02,
+      "end": 2.28
+    },
+    {
+      "word": "the",
+      "start": 2.28,
+      "end": 2.44
+    },
+    {
+      "word": "tent",
+      "start": 2.44,
+      "end": 2.8
+    }
+  ],
+  "warning": "",
+  "ttsProvider": "EasyVoice",
+  "sttModel": "whisper-large-v3-turbo",
+  "created": "2026-12-29T12:59:09.374Z"
+}

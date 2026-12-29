@@ -1,0 +1,304 @@
+{
+  "id": "voice-1b080b125be1536d0161",
+  "text": "The red fox curls beside the canvas tent, its warm coat bathed in the soft glow of the old lantern, while the wooden chest lies nearby under a carpet of fallen leaves.",
+  "voice": "bm_daniel",
+  "direction": "neutral",
+  "duration": 10.1,
+  "words": [
+    [
+      0.24,
+      0.36
+    ],
+    [
+      0.36,
+      0.5
+    ],
+    [
+      0.5,
+      0.82
+    ],
+    [
+      0.82,
+      1.18
+    ],
+    [
+      1.18,
+      1.62
+    ],
+    [
+      1.62,
+      1.78
+    ],
+    [
+      1.78,
+      2.12
+    ],
+    [
+      2.12,
+      2.98
+    ],
+    [
+      2.98,
+      3.06
+    ],
+    [
+      3.06,
+      3.34
+    ],
+    [
+      3.34,
+      3.66
+    ],
+    [
+      3.66,
+      4.1
+    ],
+    [
+      4.1,
+      4.22
+    ],
+    [
+      4.22,
+      4.28
+    ],
+    [
+      4.28,
+      4.5
+    ],
+    [
+      4.5,
+      4.76
+    ],
+    [
+      4.76,
+      4.96
+    ],
+    [
+      4.96,
+      5.08
+    ],
+    [
+      5.08,
+      5.3
+    ],
+    [
+      5.3,
+      5.9
+    ],
+    [
+      5.9,
+      6.24
+    ],
+    [
+      6.24,
+      6.34
+    ],
+    [
+      6.34,
+      6.56
+    ],
+    [
+      6.56,
+      6.92
+    ],
+    [
+      6.92,
+      7.28
+    ],
+    [
+      7.28,
+      7.66
+    ],
+    [
+      7.66,
+      8.04
+    ],
+    [
+      8.04,
+      8.18
+    ],
+    [
+      8.18,
+      8.46
+    ],
+    [
+      8.46,
+      8.66
+    ],
+    [
+      8.66,
+      8.98
+    ],
+    [
+      8.98,
+      9.42
+    ]
+  ],
+  "synced": true,
+  "heard": [
+    {
+      "word": "The",
+      "start": 0.24,
+      "end": 0.36
+    },
+    {
+      "word": "red",
+      "start": 0.36,
+      "end": 0.5
+    },
+    {
+      "word": "fox",
+      "start": 0.5,
+      "end": 0.82
+    },
+    {
+      "word": "curls",
+      "start": 0.82,
+      "end": 1.18
+    },
+    {
+      "word": "beside",
+      "start": 1.18,
+      "end": 1.62
+    },
+    {
+      "word": "the",
+      "start": 1.62,
+      "end": 1.78
+    },
+    {
+      "word": "canvas",
+      "start": 1.78,
+      "end": 2.12
+    },
+    {
+      "word": "tent,",
+      "start": 2.12,
+      "end": 2.98
+    },
+    {
+      "word": "its",
+      "start": 2.98,
+      "end": 3.06
+    },
+    {
+      "word": "warm",
+      "start": 3.06,
+      "end": 3.34
+    },
+    {
+      "word": "coat",
+      "start": 3.34,
+      "end": 3.66
+    },
+    {
+      "word": "bathed",
+      "start": 3.66,
+      "end": 4.1
+    },
+    {
+      "word": "in",
+      "start": 4.1,
+      "end": 4.22
+    },
+    {
+      "word": "the",
+      "start": 4.22,
+      "end": 4.28
+    },
+    {
+      "word": "soft",
+      "start": 4.28,
+      "end": 4.5
+    },
+    {
+      "word": "glow",
+      "start": 4.5,
+      "end": 4.76
+    },
+    {
+      "word": "of",
+      "start": 4.76,
+      "end": 4.96
+    },
+    {
+      "word": "the",
+      "start": 4.96,
+      "end": 5.08
+    },
+    {
+      "word": "old",
+      "start": 5.08,
+      "end": 5.3
+    },
+    {
+      "word": "lantern,",
+      "start": 5.3,
+      "end": 5.9
+    },
+    {
+      "word": "while",
+      "start": 5.9,
+      "end": 6.24
+    },
+    {
+      "word": "the",
+      "start": 6.24,
+      "end": 6.34
+    },
+    {
+      "word": "wooden",
+      "start": 6.34,
+      "end": 6.56
+    },
+    {
+      "word": "chest",
+      "start": 6.56,
+      "end": 6.92
+    },
+    {
+      "word": "lies",
+      "start": 6.92,
+      "end": 7.28
+    },
+    {
+      "word": "nearby",
+      "start": 7.28,
+      "end": 7.66
+    },
+    {
+      "word": "under",
+      "start": 7.66,
+      "end": 8.04
+    },
+    {
+      "word": "a",
+      "start": 8.04,
+      "end": 8.18
+    },
+    {
+      "word": "carpet",
+      "start": 8.18,
+      "end": 8.46
+    },
+    {
+      "word": "of",
+      "start": 8.46,
+      "end": 8.66
+    },
+    {
+      "word": "fallen",
+      "start": 8.66,
+      "end": 8.98
+    },
+    {
+      "word": "leaves.",
+      "start": 8.98,
+      "end": 9.42
+    }
+  ],
+  "warning": "",
+  "ttsProvider": "EasyVoice",
+  "sttModel": "whisper-large-v3-turbo",
+  "created": "2026-12-29T13:00:16.851Z"
+}

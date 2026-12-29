@@ -1,0 +1,97 @@
+{
+  "id": "voice-5e2d9356e8a8dfb99165",
+  "text": "Sturdy canvas folds ripple, whispering wind through weathered fabric.",
+  "voice": "bm_daniel",
+  "direction": "neutral",
+  "duration": 4.4,
+  "words": [
+    [
+      0.26,
+      0.54
+    ],
+    [
+      0.54,
+      0.94
+    ],
+    [
+      0.94,
+      1.44
+    ],
+    [
+      1.44,
+      1.8
+    ],
+    [
+      1.8,
+      2.18
+    ],
+    [
+      2.18,
+      2.66
+    ],
+    [
+      2.66,
+      2.98
+    ],
+    [
+      2.98,
+      3.38
+    ],
+    [
+      3.38,
+      3.92
+    ]
+  ],
+  "synced": true,
+  "heard": [
+    {
+      "word": "Sturdy",
+      "start": 0.26,
+      "end": 0.54
+    },
+    {
+      "word": "canvas",
+      "start": 0.54,
+      "end": 0.94
+    },
+    {
+      "word": "folds",
+      "start": 0.94,
+      "end": 1.44
+    },
+    {
+      "word": "ripple",
+      "start": 1.44,
+      "end": 1.8
+    },
+    {
+      "word": "whispering",
+      "start": 1.8,
+      "end": 2.18
+    },
+    {
+      "word": "wind",
+      "start": 2.18,
+      "end": 2.66
+    },
+    {
+      "word": "through",
+      "start": 2.66,
+      "end": 2.98
+    },
+    {
+      "word": "weathered",
+      "start": 2.98,
+      "end": 3.38
+    },
+    {
+      "word": "fabric.",
+      "start": 3.38,
+      "end": 3.92
+    }
+  ],
+  "warning": "",
+  "ttsProvider": "EasyVoice",
+  "sttModel": "whisper-large-v3-turbo",
+  "created": "2026-12-29T13:04:13.556Z"
+}

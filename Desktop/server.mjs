@@ -15,6 +15,7 @@ import {createWriter} from './writer.mjs'
 import {createSources} from './sources.mjs'
 import {createGrab3d} from './grab3d.mjs'
 import {createSketchfab} from './sketchfab.mjs'
+import {createOneShot} from './oneshot.mjs'
 import {cpus,setPriority,constants as osConstants} from 'node:os'
 
 const root=path.dirname(fileURLToPath(import.meta.url))
@@ -39,6 +40,7 @@ const keys={
 keys.sketchfab=provider({name:'Sketchfab',base:'https://api.sketchfab.com/v3',env:'SKETCHFAB_API_TOKEN',file:process.env.SKETCHFAB_KEY_FILE||path.join(root,'sketchfab.key'),
   check:(base,key)=>fetch(base+'/me',{headers:{Authorization:'Token '+key},signal:AbortSignal.timeout(20_000)})})
 const sketchfab=createSketchfab({cacheDir:path.join(data,'Library','sketchfab'),token:keys.sketchfab.key,vocabulary:()=>grab3d.names()})
+const oneShot=createOneShot({groq:keys.groq,grab3d,sketchfab})
 const voice=createVoice({cacheDir:path.join(data,'Library','voice'),easyvoice:keys.easyvoice,groq:keys.groq})
 const write=createWriter({groq:keys.groq})
 const sources=createSources({cacheDir:path.join(data,'Library','sources')})
@@ -237,6 +239,7 @@ async function route(req,res){
       const {bytes,type}=await sketchfab.thumb(parts[3])
       return send(res,200,bytes,type)
     }
+    if(kind==='oneshot'&&['plan','shot','cast'].includes(name)&&req.method==='POST')return send(res,200,await oneShot[name](parse(await body(req,60_000))??{}))
     if(kind==='export')return exportRoute(req,res,parts,url)
     if(kind==='exports'&&name&&req.method==='GET')return file(res,inside(dirs.exports,name))
     if(kind==='save'&&req.method==='POST')return send(res,200,{path:await saveProject(project(await body(req,90_000_000)))})

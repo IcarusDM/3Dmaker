@@ -51,6 +51,7 @@ stand-ins, so they need no key or network. `npm run catalog` rebuilds `Web/libra
 | `Desktop/server.mjs` | local server and API |
 | `Desktop/writer.mjs`, `voice.mjs`, `apikeys.mjs` | Groq scripts, EasyVoice + Whisper, keys |
 | `Desktop/grab3d.mjs`, `sources.mjs` | Grab3D, 3d.shep.bot, Grab3D and Poly Haven textures, zip reading |
+| `Desktop/oneshot.mjs`, `src/oneprompt.js` | one-prompt projects: Groq plan and model choice; progress and review screen |
 | `Desktop/sketchfab.mjs` | High quality mode: Sketchfab search, download, glTF → GLB |
 | `Desktop/tools/dawn-shep.mjs` | rebuilds Dawn Crossing from shep.bot models (server running) |
 

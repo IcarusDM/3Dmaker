@@ -108,7 +108,8 @@ export function createSketchfab({cacheDir,token,vocabulary}){
     const url=thumbOf(m)
     if(url)thumbs.set(m.uid,url)
     return {uid:m.uid,name:String(m.name).slice(0,80),author:String(m.user?.displayName||m.user?.username||'Unknown'),license,
-      bytes:archive?.size??0,faces:archive?.faceCount||m.faceCount||0,resolution:archive?.textureMaxResolution??0,likes:m.likeCount??0,page:String(m.viewerUrl??'')}
+      bytes:archive?.size??0,faces:archive?.faceCount||m.faceCount||0,resolution:archive?.textureMaxResolution??0,likes:m.likeCount??0,page:String(m.viewerUrl??''),
+      tags:(m.tags??[]).slice(0,8).map(t=>String(t.name??t.slug??'').slice(0,30)),about:String(m.description??'').replace(/\s+/g,' ').slice(0,160)}
   }
   // One request per licence: the search applies only a single licence filter.
   async function search(query){

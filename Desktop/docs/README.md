@@ -127,6 +127,17 @@ subject. **Script to scene → Add matching Grab3D models** adds one prop to eac
 Matching is simple word matching, so check the picks. The index is cached for a day and downloads are kept
 with their licence and source in `Desktop\Library\grab3d`.
 
+## New project from one prompt
+Desktop only, with Groq and EasyVoice keys (and a Sketchfab token for High quality).
+
+1. Press **New project**, describe the video and pick length, format, quality and narrator.
+2. Watch the progress; **Cancel** leaves your current project as it was.
+3. In the review screen, **Swap** a model, edit a line and **Re-record** it, or **Redo this shot**. Other shots
+   keep their voices and models. Reopen it later from project menu → **Review shots…**.
+4. **Approve and export…** opens the export dialog; the credits file is written beside the video.
+
+Scenes are an outdoor clearing with models placed in it. Characters cannot walk or act.
+
 ## High quality mode
 Desktop only. Tick **High quality** in **Script to scene**, or **High quality assets** under **Assets**.
 

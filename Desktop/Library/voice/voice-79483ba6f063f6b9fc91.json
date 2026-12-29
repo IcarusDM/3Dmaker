@@ -1,0 +1,106 @@
+{
+  "id": "voice-79483ba6f063f6b9fc91",
+  "text": "A small green frog perches quietly on the table leg.",
+  "voice": "af_heart",
+  "direction": "neutral",
+  "duration": 3.725,
+  "words": [
+    [
+      0.3,
+      0.38
+    ],
+    [
+      0.38,
+      0.72
+    ],
+    [
+      0.72,
+      0.96
+    ],
+    [
+      0.96,
+      1.4
+    ],
+    [
+      1.4,
+      1.88
+    ],
+    [
+      1.88,
+      2.32
+    ],
+    [
+      2.32,
+      2.56
+    ],
+    [
+      2.56,
+      2.68
+    ],
+    [
+      2.68,
+      2.9
+    ],
+    [
+      2.9,
+      3.28
+    ]
+  ],
+  "synced": true,
+  "heard": [
+    {
+      "word": "A",
+      "start": 0.3,
+      "end": 0.38
+    },
+    {
+      "word": "small",
+      "start": 0.38,
+      "end": 0.72
+    },
+    {
+      "word": "green",
+      "start": 0.72,
+      "end": 0.96
+    },
+    {
+      "word": "frog",
+      "start": 0.96,
+      "end": 1.4
+    },
+    {
+      "word": "perches",
+      "start": 1.4,
+      "end": 1.88
+    },
+    {
+      "word": "quietly",
+      "start": 1.88,
+      "end": 2.32
+    },
+    {
+      "word": "on",
+      "start": 2.32,
+      "end": 2.56
+    },
+    {
+      "word": "the",
+      "start": 2.56,
+      "end": 2.68
+    },
+    {
+      "word": "table",
+      "start": 2.68,
+      "end": 2.9
+    },
+    {
+      "word": "leg.",
+      "start": 2.9,
+      "end": 3.28
+    }
+  ],
+  "warning": "",
+  "ttsProvider": "EasyVoice",
+  "sttModel": "whisper-large-v3-turbo",
+  "created": "2026-12-29T13:03:12.676Z"
+}

@@ -1,0 +1,97 @@
+{
+  "id": "voice-401338d19a3da87ded48",
+  "text": "The wooden chest reveals intricate carvings on its lid.",
+  "voice": "bm_daniel",
+  "direction": "neutral",
+  "duration": 3.9,
+  "words": [
+    [
+      0.22,
+      0.34
+    ],
+    [
+      0.34,
+      0.56
+    ],
+    [
+      0.56,
+      1
+    ],
+    [
+      1,
+      1.54
+    ],
+    [
+      1.54,
+      2
+    ],
+    [
+      2,
+      2.68
+    ],
+    [
+      2.68,
+      2.8
+    ],
+    [
+      2.8,
+      2.92
+    ],
+    [
+      2.92,
+      3.4
+    ]
+  ],
+  "synced": true,
+  "heard": [
+    {
+      "word": "The",
+      "start": 0.22,
+      "end": 0.34
+    },
+    {
+      "word": "wooden",
+      "start": 0.34,
+      "end": 0.56
+    },
+    {
+      "word": "chest",
+      "start": 0.56,
+      "end": 1
+    },
+    {
+      "word": "reveals",
+      "start": 1,
+      "end": 1.54
+    },
+    {
+      "word": "intricate",
+      "start": 1.54,
+      "end": 2
+    },
+    {
+      "word": "carvings",
+      "start": 2,
+      "end": 2.68
+    },
+    {
+      "word": "on",
+      "start": 2.68,
+      "end": 2.8
+    },
+    {
+      "word": "its",
+      "start": 2.8,
+      "end": 2.92
+    },
+    {
+      "word": "lid.",
+      "start": 2.92,
+      "end": 3.4
+    }
+  ],
+  "warning": "",
+  "ttsProvider": "EasyVoice",
+  "sttModel": "whisper-large-v3-turbo",
+  "created": "2026-12-29T12:59:18.156Z"
+}

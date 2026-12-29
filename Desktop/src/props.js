@@ -8,6 +8,8 @@ const SIZES={house:2,cabin:2,tree:2,truck:2,boat:1.6,car:1.6,tent:1.5,horse:1.3,
   campfire:.7,fire:.7,torch:.7,barrel:.65,dog:.65,chair:.65,chest:.6,sword:.6,crate:.55,box:.5,lantern:.45,cat:.45,bird:.35,bucket:.35,
   bottle:.35,candle:.3,book:.3,apple:.3,mushroom:.3,key:.25}
 export function realSize(prop){
+  // A planned size in metres wins: the standard prop is 1.7 units, and one unit is about a metre.
+  if(prop?.meters)return Math.min(3.6,Math.max(.6,prop.meters))/1.7
   if(!prop?.source?.includes('sketchfab.com'))return 1
   const words=String(prop.name).toLowerCase().replace(/\[.*?\]|\(.*?\)/g,' ').match(/[a-z]+/g)??[]
   const word=words.reverse().find(w=>Object.hasOwn(SIZES,w)||Object.hasOwn(SIZES,w.replace(/s$/,'')))
@@ -26,6 +28,8 @@ export function newProps(scene){
   return {
     has:id=>loaded.has(id),
     name:id=>loaded.get(id)?.name??'',
+    spot:id=>loaded.get(id)?.spot,
+    size:id=>loaded.get(id)?.size??1,
     async load(id,bytes,prop){
       const asset=await new GLTFLoader().parseAsync(bytes,'')
       const model=asset.scene,mixer=new T.AnimationMixer(model)
@@ -46,7 +50,7 @@ export function newProps(scene){
       holder.add(fit)
       holder.visible=false
       scene.add(holder)
-      loaded.set(id,{holder,mixer,name:String(prop?.name??''),size:realSize(prop)})
+      loaded.set(id,{holder,mixer,name:String(prop?.name??''),size:realSize(prop),spot:Array.isArray(prop?.spot)&&prop.spot.every(Number.isFinite)?prop.spot:null})
     },
     show(id,time,x,y,z,size,turn=0){
       if(current)current.holder.visible=false
