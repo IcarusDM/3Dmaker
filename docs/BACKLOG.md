@@ -45,6 +45,9 @@ The app answered: "Groq could not finish that this time… make the description 
 | B-18 | 3 | open | Dawn Crossing underwater shot shows boat stands; rocks float | Shot looks right |
 | B-19 | 3 | open | Assets sidebar scrolls sideways | No sideways scroll |
 | B-20 | 2 | open | Rerun the long test suites; try "More sources" and 1:1 | Results recorded in STATUS.md |
+| B-21 | 2 | open | Test mode: progress messages say "with Groq" although Groq is not called | Messages name the test-mode source |
+| B-22 | 2 | open | Cars and people stay on set; taking one off needs a manual remove per story beat | The plan can say when something leaves |
+| B-23 | 3 | open | Saved projects embed models and reach about 53 MB, above GitHub's 50 MB advice | Projects reference the library instead |
 
 ## Suggested order
 1. B-01, B-02, B-03: small, and they stop the app misleading you.
