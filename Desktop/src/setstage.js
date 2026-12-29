@@ -75,6 +75,22 @@ export function newSetStage(canvas,settings){
   scene.add(hemi,sun,glow)
   const props=newProps(scene)
 
+  // Puts the camera along dir just far enough for every box to fit, leaving room for the title and captions.
+  function fit(boxes,dir){
+    const all=new T.Box3()
+    for(const b of boxes)all.union(b)
+    const target=all.getCenter(new T.Vector3()),forward=dir.clone().normalize().negate()
+    const right=new T.Vector3().crossVectors(forward,T.Object3D.DEFAULT_UP).normalize(),up=new T.Vector3().crossVectors(right,forward)
+    const tanV=Math.tan(camera.fov*Math.PI/360),tanH=tanV*camera.aspect,p=new T.Vector3()
+    let distance=2.4
+    for(const b of boxes)for(let i=0;i<8;i++){
+      p.set(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z).sub(target)
+      const depth=p.dot(forward)
+      distance=Math.max(distance,Math.abs(p.dot(right))/(tanH*.8)-depth,Math.abs(p.dot(up))/(tanV*.66)-depth)
+    }
+    target.addScaledVector(up,-distance*tanV*.05)
+    return {target,pos:target.clone().addScaledVector(forward,-distance)}
+  }
   function draw(shot,u,time,w,h){
     if(canvas.width!==w||canvas.height!==h)renderer.setSize(w,h,false)
     camera.aspect=w/h
@@ -89,10 +105,22 @@ export function newSetStage(canvas,settings){
     fireflies.visible=night&&shot.birds!==false
     fireflies.position.set(Math.sin(time*.5)*.25,Math.sin(time*.9)*.18,0)
     props.hideAll()
-    let focus=new T.Vector3(0,0,0),fire=null,near=1
+    let focus=new T.Vector3(0,0,0),fire=null,near=1,focusBox=null
+    const boxes=[],planned=shot.cast.some(id=>props.spot(id))
+    let loose=0
     shot.cast.forEach((id,i)=>{
       // Planned objects carry their own place, so size decides who stands in front.
-      const [x,z]=props.spot(id)??SPOTS[i%SPOTS.length]
+      // A model added by hand to a planned set stands near the others, not at a far fixed spot.
+      let [x,z]=props.spot(id)??(planned?[[2.7,.6],[-2.4,-.2],[2.4,-.2],[0,-.8]][loose++%4]:SPOTS[i%SPOTS.length])
+      // A tall frame is narrow, so the set is drawn in from the sides and spread in depth.
+      if(portrait){x*=.48;z*=z>0?1.9:1}
+      const extent=props.extent(id)
+      if(extent){
+        const half=Math.max(extent.x,extent.z)*SIZE/2
+        const box=new T.Box3(new T.Vector3(x-half,0,z-half),new T.Vector3(x+half,extent.y*SIZE,z+half))
+        boxes.push(box)
+        if(id===shot.focus)focusBox=box
+      }
       // The newest arrival pops into place with a small overshoot.
       let pop=1
       if(id===shot.focus&&shot.enter){const t=Math.min(1,u*shot.duration/.7);pop=1+2.2*Math.pow(t-1,3)+1.2*Math.pow(t-1,2)}
@@ -114,7 +142,24 @@ export function newSetStage(canvas,settings){
       case 'Orbit':{const a=-.55+u*1.1;target.set(0,.8,-1);pos.set(Math.sin(a)*10,3.6,Math.cos(a)*10-1);break}
       default:target.set(0,.9,-1);pos.set(0,3.9,10.5)
     }
-    pos.sub(target).multiplyScalar((1-shot.motion*(u-.5)*.22)/shot.zoom*(portrait?(shot.camera==='Close-up'?1.3:1.75):1))
+    // Planned scenes, and every tall frame, are framed from what the shot shows instead of fixed distances.
+    const fitted=boxes.length&&(portrait||planned)
+    if(fitted){
+      const v=(x,y,z)=>new T.Vector3(x,y,z),high=portrait?.32:0
+      let view
+      switch(shot.camera){
+        case 'Close-up':view=fit([focusBox??boxes.at(-1)],v(focus.x<-.1?-.35:.35,.5+high,1));break
+        case 'Push in':{
+          const from=fit(boxes,v(.15,.3+high,1)),to=fit([focusBox??boxes.at(-1)],v(.15,.3+high,1))
+          view={target:from.target.lerp(to.target,u*.6),pos:from.pos.lerp(to.pos,u*.6)};break
+        }
+        case 'Overhead':view=fit(boxes,v(.005,1,.3));break
+        case 'Orbit':{const a=-.55+u*1.1;view=fit(boxes,v(Math.sin(a),.34+high,Math.cos(a)));break}
+        default:view=fit(boxes,v(0,.32+high,1))
+      }
+      target.copy(view.target);pos.copy(view.pos)
+    }
+    pos.sub(target).multiplyScalar((1-shot.motion*(u-.5)*.22)/shot.zoom*(portrait&&!fitted?(shot.camera==='Close-up'?1.3:1.75):1))
     pos.applyAxisAngle(T.Object3D.DEFAULT_UP,shot.pan*Math.PI/180)
     pos.y+=shot.tilt
     camera.position.copy(pos.add(target))

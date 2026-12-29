@@ -117,7 +117,7 @@ export function newOnePrompt(ctx){
         const fresh=here.filter(slug=>!onSet.includes(slug)).slice(0,8-onSet.length)
         onSet.push(...fresh)
         focus=fresh[0]??here.find(slug=>onSet.includes(slug))??focus
-        return {...template,id:s.id,name:s.camera+' '+String(i+1).padStart(2,'0'),line:s.line,camera:s.camera,light:plan.lighting,transition:'Cut',zoom:s.camera==='Close-up'?1:1.2,
+        return {...template,id:s.id,name:s.camera+' '+String(i+1).padStart(2,'0'),line:s.line,camera:s.camera,light:plan.lighting,transition:'Cut',zoom:1,
           title:i?'':plan.title,callout:'',duration:Math.min(30,Math.round((lengths[i]+spare)*10)/10),cast:[...onSet],focus,enter:!!fresh.length,voice:voiceOf(voices[i])}
       })
       const project=validate({version:1,scene:'set',id:crypto.randomUUID(),title:plan.title,aspect:input.format,seed:1+Math.floor(Math.random()*9999),trees:2,sound:true,
@@ -238,7 +238,16 @@ export function newOnePrompt(ctx){
     await ctx.ready()
     const modal=$('modal'),p=ctx.project()
     const run=work=>async()=>{
-      try{await work()}catch(e){say(e.name==='AbortError'?'Cancelled':e.message);if(!modal.open)await review();return}
+      // Whatever was typed in the review survives a failure.
+      const typed=[...modal.querySelectorAll('article textarea,article input')].map(el=>el.value)
+      try{await work()}catch(e){
+        if(!modal.open||!modal.querySelector('article')){
+          await review()
+          modal.querySelectorAll('article textarea,article input').forEach((el,i)=>el.value=typed[i]??el.value)
+        }
+        say(e.name==='AbortError'?'Cancelled':e.message)
+        return
+      }
       await review()
     }
     const total=p.shots.reduce((n,s)=>n+s.duration,0)

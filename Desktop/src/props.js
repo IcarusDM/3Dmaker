@@ -30,6 +30,8 @@ export function newProps(scene){
     name:id=>loaded.get(id)?.name??'',
     spot:id=>loaded.get(id)?.spot,
     size:id=>loaded.get(id)?.size??1,
+    // Width, height and depth of a model when placed at size 1.
+    extent:id=>{const e=loaded.get(id);return e?e.dims.clone().multiplyScalar(e.size):null},
     async load(id,bytes,prop){
       const asset=await new GLTFLoader().parseAsync(bytes,'')
       const model=asset.scene,mixer=new T.AnimationMixer(model)
@@ -50,7 +52,7 @@ export function newProps(scene){
       holder.add(fit)
       holder.visible=false
       scene.add(holder)
-      loaded.set(id,{holder,mixer,name:String(prop?.name??''),size:realSize(prop),spot:Array.isArray(prop?.spot)&&prop.spot.every(Number.isFinite)?prop.spot:null})
+      loaded.set(id,{holder,mixer,dims:size.clone().divideScalar(longest),name:String(prop?.name??''),size:realSize(prop),spot:Array.isArray(prop?.spot)&&prop.spot.every(Number.isFinite)?prop.spot:null})
     },
     show(id,time,x,y,z,size,turn=0){
       if(current)current.holder.visible=false

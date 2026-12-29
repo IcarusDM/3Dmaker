@@ -38,7 +38,10 @@
 
 ## One-prompt limits (seen on 2026-12-29)
 - Narration can still imply movement or arrangements the clearing cannot show
-- Wide shots make small objects small; placement is by size group, not by what the story says
+- Group shots of small objects still show them small, above all in 9:16; placement is by size group, not by
+  what the story says
+- Groq calls set their own output limit, retry twice, then drop the strict schema (`Desktop/groq.mjs`);
+  rejected output is logged to the server console
 - Lengths run 10 to 20 percent over the request, because shots are fitted to the speech
 - An object with no suitable search result is left out and named in a message
 
@@ -46,7 +49,8 @@
 | Check | Last result | Since then |
 | --- | --- | --- |
 | `npm test` (editor) | 81/81 | **not rerun** after EasyVoice, Groq writing, new sources, library harbor |
-| One-prompt (2026-12-29) | real runs in High and Standard; rewrite, redo, swap and cancel; MP4s exported and frames checked (High) | long suites not run; 9:16 and 1:1 not tried; no Standard export |
+| One-prompt (2026-12-29) | real runs in High and Standard; rewrite, redo, swap and cancel; MP4s exported and frames checked (High) | long suites not run; 1:1 not tried; no Standard export |
+| Groq retries and shot framing (2026-12-29) | plans of 15 to 120 s, forced rejections; Robot reel reframed at 9:16 and checked in 16:9 | 1:1 not tried |
 | `tests/voice_e2e.py` | 23/23 (fake services) | transcript reuse changed, not rerun |
 | `tests/grab3d_e2e.py` | 13/13 | not rerun |
 | High quality mode (2026-12-29) | search, thumbnails, matching, 4K texture, panel clicked through; download path with a stubbed service | — |

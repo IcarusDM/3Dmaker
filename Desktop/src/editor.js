@@ -33,7 +33,8 @@ function say(msg){
   toastNode??=$('toast')
   ;($('modal').open?$('modal'):document.body).append(toastNode)
   toastNode.hidden=false;toastNode.textContent=msg
-  toastID=setTimeout(()=>toastNode.hidden=true,3000)
+  // Long messages, errors mostly, stay long enough to read.
+  toastID=setTimeout(()=>toastNode.hidden=true,Math.max(3000,String(msg).length*70))
 }
 function dialog(title,body,action,fn){
   const modal=$('modal')

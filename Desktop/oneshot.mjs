@@ -1,9 +1,9 @@
 // One-prompt projects. Groq plans the video as a scene-independent document and then chooses, from real
 // search results, which model stands for each object. Staging, voicing and review happen in the editor.
-import {ApiError,request} from './apikeys.mjs'
+import {ApiError} from './apikeys.mjs'
+import {chatJson} from './groq.mjs'
 import {setAngles} from './src/director.js'
 
-const MODEL=process.env.GROQ_TEXT_MODEL||'openai/gpt-oss-120b'
 export const GROUNDS={forest:'forest ground',grass:'grass',snow:'snow',sand:'sand',rock:'rock',mud:'mud',asphalt:'asphalt'}
 const LIGHTS=['Daylight','Sunset','Moonlight']
 const MAX_OBJECTS=7
@@ -22,13 +22,7 @@ For each object: "key" is a short id, "name" the plain noun, "search" 1 to 3 wor
 Each line is one spoken sentence without stage directions. Write original content.`
 
 export function createOneShot({groq,grab3d,sketchfab}){
-  async function ask(name,schema,system,user){
-    const res=await request(groq,'/chat/completions',()=>({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
-      model:MODEL,messages:[{role:'system',content:system},{role:'user',content:user}],
-      response_format:{type:'json_schema',json_schema:{name,strict:true,schema}}
-    })}))
-    try{return JSON.parse((await res.json()).choices[0].message.content)}catch{throw new ApiError(502,'Groq did not return a usable answer')}
-  }
+  const ask=(name,schema,system,user,options)=>chatJson(groq,{name,schema,system,user,...options})
   // Keys from the model are replaced with our own ids, and unknown references dropped.
   function addObjects(known,raw){
     const ids=new Map(known.map(o=>[o.name.toLowerCase(),o.id])),keys=new Map(known.map(o=>[o.id,o.id])),added=[]
@@ -59,7 +53,9 @@ export function createOneShot({groq,grab3d,sketchfab}){
       seconds=Math.min(120,Math.max(10,Number(seconds)||30))
       const count=Math.min(20,Math.max(3,Math.round(seconds/4.5))),words=Math.max(5,Math.round((seconds/count-.7)*2.4))
       const raw=await ask('plan',record({title:str,mood:str,lighting:{type:'string',enum:LIGHTS},ground:{type:'string',enum:Object.keys(GROUNDS)},objects:list(OBJECT),shots:list(SHOT)}),
-        'You plan short narrated 3D videos.\n'+RULES+'\nWrite exactly '+count+' shots with lines of about '+words+' words. Use 2 to '+MAX_OBJECTS+' different objects. Each shot lists the keys of the objects it names (at most 2 new ones per shot), and every object is named in at least one line. Title under 40 characters.',prompt)
+        'You plan short narrated 3D videos.\n'+RULES+'\nWrite exactly '+count+' shots with lines of about '+words+' words. Use 2 to '+MAX_OBJECTS+' different objects. Each shot lists the keys of the objects it names (at most 2 new ones per shot), and every object is named in at least one line. Title under 40 characters.',prompt,
+        // A cut or lazy answer must not pass as a whole video.
+        {tokens:4000+count*500,check:a=>a.shots.length<Math.ceil(count*.75)?'only '+a.shots.length+' of '+count+' shots':!a.objects.length&&'no objects'})
       const {added,keys}=addObjects([],raw.objects)
       const shots=(raw.shots??[]).slice(0,20).map((s,i)=>shotFrom(s,keys,crypto.randomUUID()))
       if(!shots.length||!added.length)throw new ApiError(502,'Groq returned an empty plan. Try describing the things to show.')
