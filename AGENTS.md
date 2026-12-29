@@ -9,7 +9,14 @@ then the user guide [Desktop/docs/README.md](Desktop/docs/README.md).
 - **Never commit, merge or push to `main`** unless the owner has approved that exact version as final.
 - `main` holds the snapshot taken when the repository was created (2026-12-29).
 
-## Folder rules
+## How work is organised (from the owner)
+- A **planning thread** holds the owner's discussion: plans, reviews and change requests. It monitors and manages.
+- One **development thread** does all the implementation, in this checkout, on `Alpha`.
+- The development thread may run **up to 4 agents at once**. Give them separate files; only one writes
+  `Desktop/src/editor.js`, `server.mjs` or `Web/studio.js` at a time. Rebuild and commit after their work joins.
+- The planning thread edits only `docs/` while the development thread is working.
+
+
 - Edit `Desktop/` and `Web/` (plus root docs). `Viewer/` is a separate earlier project: leave it unchanged.
 - `Dev_Files/` is read-only reference material.
 - Keep generated test assets and downloaded models; do not clean them up.
