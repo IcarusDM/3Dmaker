@@ -34,8 +34,8 @@ The app answered: "Groq could not finish that this time… make the description 
 | B-07 | 1 | open | Moving vehicles with a character getting in and driving off | Car drives away while others run and stop |
 | B-08 | 2 | open | Continuity: the same characters, places and positions carry across shots | "him" is the same person in every shot |
 | B-09 | 2 | open | Decide the content policy for fictional violence and weapons, and what happens when the text model declines (owner's decision) | Written rule; the app behaves as it says |
-| B-10 | 1 | in progress | Groq JSON failures: retries, limits, logging | Committed on Alpha |
-| B-11 | 1 | in progress | 9:16 framing is far too wide; group shots clip objects | New project reel needs no manual camera fixes |
+| B-10 | 1 | done | Groq JSON failures: retries, limits, logging | Committed on Alpha |
+| B-11 | 1 | done | 9:16 framing is far too wide; group shots clip objects | New project reel needs no manual camera fixes |
 | B-12 | 2 | open | Revise by instruction with preview, locks and per-layer undo | See PLAN.md |
 | B-13 | 2 | open | Effects: light rays, fog, rain, particles; music and sound effects | Addable per shot |
 | B-14 | 2 | open | Turn and resize a model by hand | Control in the inspector |
