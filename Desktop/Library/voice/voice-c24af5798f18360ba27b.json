@@ -1,0 +1,97 @@
+{
+  "id": "voice-c24af5798f18360ba27b",
+  "text": "In a sunny clearing, a robot awaits the celebration.",
+  "voice": "af_bella",
+  "direction": "neutral",
+  "duration": 4.1,
+  "words": [
+    [
+      0.02,
+      0.52
+    ],
+    [
+      0.52,
+      0.68
+    ],
+    [
+      0.68,
+      0.88
+    ],
+    [
+      0.88,
+      1.5
+    ],
+    [
+      1.5,
+      1.84
+    ],
+    [
+      1.84,
+      2.2
+    ],
+    [
+      2.2,
+      2.56
+    ],
+    [
+      2.56,
+      2.72
+    ],
+    [
+      2.72,
+      3.9
+    ]
+  ],
+  "synced": true,
+  "heard": [
+    {
+      "word": "In",
+      "start": 0.02,
+      "end": 0.52
+    },
+    {
+      "word": "a",
+      "start": 0.52,
+      "end": 0.68
+    },
+    {
+      "word": "sunny",
+      "start": 0.68,
+      "end": 0.88
+    },
+    {
+      "word": "clearing,",
+      "start": 0.88,
+      "end": 1.5
+    },
+    {
+      "word": "a",
+      "start": 1.5,
+      "end": 1.84
+    },
+    {
+      "word": "robot",
+      "start": 1.84,
+      "end": 2.2
+    },
+    {
+      "word": "awaits",
+      "start": 2.2,
+      "end": 2.56
+    },
+    {
+      "word": "the",
+      "start": 2.56,
+      "end": 2.72
+    },
+    {
+      "word": "celebration.",
+      "start": 2.72,
+      "end": 3.9
+    }
+  ],
+  "warning": "",
+  "ttsProvider": "EasyVoice",
+  "sttModel": "whisper-large-v3-turbo",
+  "created": "2026-12-29T13:09:20.730Z"
+}

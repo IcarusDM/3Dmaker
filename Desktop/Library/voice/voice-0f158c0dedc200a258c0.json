@@ -1,0 +1,97 @@
+{
+  "id": "voice-0f158c0dedc200a258c0",
+  "text": "Stacked presents glisten, ribbons forming playful loops around the.",
+  "voice": "af_bella",
+  "direction": "neutral",
+  "duration": 4.55,
+  "words": [
+    [
+      0.4,
+      0.7
+    ],
+    [
+      0.7,
+      1.04
+    ],
+    [
+      1.04,
+      1.96
+    ],
+    [
+      1.96,
+      2.3
+    ],
+    [
+      2.3,
+      2.66
+    ],
+    [
+      2.66,
+      3.02
+    ],
+    [
+      3.02,
+      3.34
+    ],
+    [
+      3.34,
+      3.72
+    ],
+    [
+      3.72,
+      4.55
+    ]
+  ],
+  "synced": true,
+  "heard": [
+    {
+      "word": "Stacked",
+      "start": 0.4,
+      "end": 0.7
+    },
+    {
+      "word": "presents",
+      "start": 0.7,
+      "end": 1.04
+    },
+    {
+      "word": "glisten,",
+      "start": 1.04,
+      "end": 1.96
+    },
+    {
+      "word": "ribbons",
+      "start": 1.96,
+      "end": 2.3
+    },
+    {
+      "word": "forming",
+      "start": 2.3,
+      "end": 2.66
+    },
+    {
+      "word": "playful",
+      "start": 2.66,
+      "end": 3.02
+    },
+    {
+      "word": "loops",
+      "start": 3.02,
+      "end": 3.34
+    },
+    {
+      "word": "around",
+      "start": 3.34,
+      "end": 3.72
+    },
+    {
+      "word": "them.",
+      "start": 3.72,
+      "end": 3.92
+    }
+  ],
+  "warning": "",
+  "ttsProvider": "EasyVoice",
+  "sttModel": "whisper-large-v3-turbo",
+  "created": "2026-12-29T13:09:26.695Z"
+}

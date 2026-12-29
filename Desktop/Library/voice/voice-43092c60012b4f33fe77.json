@@ -1,0 +1,97 @@
+{
+  "id": "voice-43092c60012b4f33fe77",
+  "text": "The robot holds a small card with cheerful words.",
+  "voice": "af_bella",
+  "direction": "neutral",
+  "duration": 3.45,
+  "words": [
+    [
+      0.38,
+      0.48
+    ],
+    [
+      0.48,
+      0.78
+    ],
+    [
+      0.78,
+      1.08
+    ],
+    [
+      1.08,
+      1.22
+    ],
+    [
+      1.22,
+      1.36
+    ],
+    [
+      1.36,
+      1.72
+    ],
+    [
+      1.72,
+      1.92
+    ],
+    [
+      1.92,
+      2.26
+    ],
+    [
+      2.26,
+      3.28
+    ]
+  ],
+  "synced": true,
+  "heard": [
+    {
+      "word": "The",
+      "start": 0.38,
+      "end": 0.48
+    },
+    {
+      "word": "robot",
+      "start": 0.48,
+      "end": 0.78
+    },
+    {
+      "word": "holds",
+      "start": 0.78,
+      "end": 1.08
+    },
+    {
+      "word": "a",
+      "start": 1.08,
+      "end": 1.22
+    },
+    {
+      "word": "small",
+      "start": 1.22,
+      "end": 1.36
+    },
+    {
+      "word": "card",
+      "start": 1.36,
+      "end": 1.72
+    },
+    {
+      "word": "with",
+      "start": 1.72,
+      "end": 1.92
+    },
+    {
+      "word": "cheerful",
+      "start": 1.92,
+      "end": 2.26
+    },
+    {
+      "word": "words.",
+      "start": 2.26,
+      "end": 3.28
+    }
+  ],
+  "warning": "",
+  "ttsProvider": "EasyVoice",
+  "sttModel": "whisper-large-v3-turbo",
+  "created": "2026-12-29T13:09:29.840Z"
+}

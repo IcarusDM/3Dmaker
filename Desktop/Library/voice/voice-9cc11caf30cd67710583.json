@@ -1,0 +1,97 @@
+{
+  "id": "voice-9cc11caf30cd67710583",
+  "text": "Nearby, a chocolate cake sits on a wooden board.",
+  "voice": "af_bella",
+  "direction": "neutral",
+  "duration": 3.725,
+  "words": [
+    [
+      0.42,
+      1.04
+    ],
+    [
+      1.04,
+      1.34
+    ],
+    [
+      1.34,
+      1.64
+    ],
+    [
+      1.64,
+      2
+    ],
+    [
+      2,
+      2.28
+    ],
+    [
+      2.28,
+      2.44
+    ],
+    [
+      2.44,
+      2.48
+    ],
+    [
+      2.48,
+      2.66
+    ],
+    [
+      2.66,
+      3.5
+    ]
+  ],
+  "synced": true,
+  "heard": [
+    {
+      "word": "Nearby,",
+      "start": 0.42,
+      "end": 1.04
+    },
+    {
+      "word": "a",
+      "start": 1.04,
+      "end": 1.34
+    },
+    {
+      "word": "chocolate",
+      "start": 1.34,
+      "end": 1.64
+    },
+    {
+      "word": "cake",
+      "start": 1.64,
+      "end": 2
+    },
+    {
+      "word": "sits",
+      "start": 2,
+      "end": 2.28
+    },
+    {
+      "word": "on",
+      "start": 2.28,
+      "end": 2.44
+    },
+    {
+      "word": "a",
+      "start": 2.44,
+      "end": 2.48
+    },
+    {
+      "word": "wooden",
+      "start": 2.48,
+      "end": 2.66
+    },
+    {
+      "word": "board.",
+      "start": 2.66,
+      "end": 3.5
+    }
+  ],
+  "warning": "",
+  "ttsProvider": "EasyVoice",
+  "sttModel": "whisper-large-v3-turbo",
+  "created": "2026-12-29T13:09:22.444Z"
+}
