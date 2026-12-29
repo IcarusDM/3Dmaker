@@ -29,7 +29,7 @@ function parseLine(text,cameras){
   return {line,camera}
 }
 const titleOf=(line,fallback)=>line.replace(/^\[.*?\]\s*/,'').split(' ').slice(0,6).join(' ').slice(0,55)||fallback
-const readingTime=line=>Math.min(14,Math.max(2.5,Math.round((1+line.split(/\s+/).length*.4)*2)/2))
+export const readingTime=line=>Math.min(14,Math.max(2.5,Math.round((1+line.split(/\s+/).length*.4)*2)/2))
 // Rule-based traffic planner (keywords, not AI): picks cameras and moves the hero vehicle along the route.
 function compileTraffic(script,preset,ratio,lighting){
   const lines=scriptLines(script),p=structuredClone(preset)

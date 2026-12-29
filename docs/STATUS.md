@@ -16,6 +16,9 @@
   scene and under Assets. Sketchfab models are sized by what their name says (tent, barrel, wolf…)
 - Asset credits list (project menu), written as `<video>.credits.txt` beside each MP4
 - Saving, presets, asset catalog, GLB import, MP4 export (16:9, 9:16, 1:1) with CPU limit
+- Test mode (`node cli.mjs --test`): a command line drives the live editor at `/test`, without Groq or audio, with
+  up to 4 agents. Run end to end on 2026-12-29: shot and model commands, plan to silent MP4, four parallel agents.
+  Not tried: browser opening by `start`, 720p/1080p export from it, export of a traffic project
 
 ## Not complete
 - No revision by instruction, preview-before-apply, or compare

@@ -1,7 +1,7 @@
 // "New project" from one description: plan → cast → stage → voice → review. Export stays a separate, explicit step.
 // The plan is stored in the project as project.plan and names no scene type; project.casting records which
 // downloaded model stands for each planned object.
-import {validate} from './director.js'
+import {validate,readingTime} from './director.js'
 import {VOICES,LEAD} from './voice.js'
 
 export function newOnePrompt(ctx){
@@ -48,6 +48,7 @@ export function newOnePrompt(ctx){
     modal.showModal()
     const step=(text,done,total)=>{
       $('oneStatus').textContent=text
+      ctx.step?.(text)
       if(total){$('oneBar').max=total;$('oneBar').value=done}else $('oneBar').removeAttribute('value')
     }
     try{return await work(step,abort.signal)}
@@ -81,15 +82,16 @@ export function newOnePrompt(ctx){
     return {props,casting,notes}
   }
 
-  const speak=(text,voice,signal)=>call('voice',{text,voice,direction:'neutral'},signal)
+  const speak=(text,voice,signal)=>ctx.silent()?Promise.resolve(null):call('voice',{text,voice,direction:'neutral'},signal)
   const voiceOf=v=>({clip:v.id,text:v.text,name:v.voice,direction:v.direction,duration:v.duration,words:v.words,synced:v.synced})
 
-  async function build(input){
+  // supplied (test mode) stands in for Groq: {plan, cast}. Without sound, lines are timed by reading speed.
+  async function build(input,supplied={}){
     return progress('Making your video',async(step,signal)=>{
       step('Planning the story with Groq…')
-      const plan=await call('oneshot/plan',{prompt:input.prompt,seconds:input.seconds},signal)
+      const plan=supplied.plan??await call('oneshot/plan',{prompt:input.prompt,seconds:input.seconds},signal)
       step('Finding models for '+plan.objects.map(o=>o.name).join(', ')+'…')
-      const cast=await call('oneshot/cast',{plan,objects:plan.objects,quality:input.quality},signal)
+      const cast=supplied.cast??await call('oneshot/cast',{plan,objects:plan.objects,quality:input.quality},signal)
       const got=await download(plan.objects,cast,signal,step,new Set(),62e6)
       if(!Object.keys(got.props).length)throw Error('No suitable model was found for any object. Try naming different things.')
 
@@ -102,12 +104,13 @@ export function newOnePrompt(ctx){
 
       const clips={},voices=[]
       for(const [i,s] of plan.shots.entries()){
+        if(ctx.silent())break
         step('Recording line '+(i+1)+' of '+plan.shots.length+'…',i,plan.shots.length)
         const v=await speak(s.line,input.voice,signal)
         clips[v.id]=v.audio;voices.push(v)
       }
       // Each shot lasts as long as its line; a short script gets a little breathing room, never more than 1.5 s a shot.
-      const lengths=voices.map(v=>seconds(v.duration))
+      const lengths=plan.shots.map((s,i)=>voices[i]?seconds(voices[i].duration):readingTime(s.line))
       const spare=Math.min(1.5,Math.max(0,(plan.seconds-lengths.reduce((a,b)=>a+b,0))/lengths.length))
 
       const template=ctx.template(),onSet=[]
@@ -118,7 +121,7 @@ export function newOnePrompt(ctx){
         onSet.push(...fresh)
         focus=fresh[0]??here.find(slug=>onSet.includes(slug))??focus
         return {...template,id:s.id,name:s.camera+' '+String(i+1).padStart(2,'0'),line:s.line,camera:s.camera,light:plan.lighting,transition:'Cut',zoom:1,
-          title:i?'':plan.title,callout:'',duration:Math.min(30,Math.round((lengths[i]+spare)*10)/10),cast:[...onSet],focus,enter:!!fresh.length,voice:voiceOf(voices[i])}
+          title:i?'':plan.title,callout:'',duration:Math.min(30,Math.round((lengths[i]+spare)*10)/10),cast:[...onSet],focus,enter:!!fresh.length,voice:voices[i]?voiceOf(voices[i]):undefined}
       })
       const project=validate({version:1,scene:'set',id:crypto.randomUUID(),title:plan.title,aspect:input.format,seed:1+Math.floor(Math.random()*9999),trees:2,sound:true,
         shots,props:got.props,clips,...(texture?{texture}:{}),plan,casting:got.casting,quality:input.quality,narrator:input.voice})
@@ -196,22 +199,22 @@ export function newOnePrompt(ctx){
     const v=await progress('Recording one line',async(step,signal)=>{step('Recording…');return speak(line,p.narrator??narrator,signal)})
     ctx.edit(project=>{
       const s=project.shots.find(s=>s.id===shotId)
-      s.line=line;s.voice=voiceOf(v);s.duration=seconds(v.duration)
+      s.line=line;s.voice=v?voiceOf(v):undefined;s.duration=v?seconds(v.duration):readingTime(line)
       project.plan={...project.plan,shots:project.plan.shots.map(x=>x.id===shotId?{...x,line}:x)}
-      addAssets(project,{},{[v.id]:v.audio})
+      addAssets(project,{},v?{[v.id]:v.audio}:{})
       tidy(project)
     })
   }
 
-  async function redo(shotId,instruction){
+  async function redo(shotId,instruction,supplied){
     const p=ctx.project()
     const made=await progress('Redoing one shot',async(step,signal)=>{
-      step('Asking Groq for a new version of this shot…')
-      const {shot,objects}=await call('oneshot/shot',{plan:p.plan,id:shotId,instruction},signal)
+      step(supplied?'Applying the new version of this shot…':'Asking Groq for a new version of this shot…')
+      const {shot,objects}=supplied??await call('oneshot/shot',{plan:p.plan,id:shotId,instruction},signal)
       let got={props:{},casting:{},notes:[]}
       if(objects.length){
         step('Finding models for '+objects.map(o=>o.name).join(', ')+'…')
-        const cast=await call('oneshot/cast',{plan:p.plan,objects,quality:p.quality},signal)
+        const cast=supplied?.cast??await call('oneshot/cast',{plan:p.plan,objects,quality:p.quality},signal)
         got=await download(objects,cast,signal,step,new Set(Object.keys(p.props)),Math.max(0,ctx.budget-ctx.weight(p)),new Set(Object.values(p.props).map(a=>String(a.spot))))
       }
       step('Recording the new line…')
@@ -221,13 +224,13 @@ export function newOnePrompt(ctx){
       const {shot,objects,got,voice}=made,s=project.shots.find(s=>s.id===shotId)
       project.casting={...project.casting,...got.casting}
       project.plan={...project.plan,objects:[...project.plan.objects,...objects],shots:project.plan.shots.map(x=>x.id===shotId?shot:x)}
-      addAssets(project,got.props,{[voice.id]:voice.audio})
+      addAssets(project,got.props,voice?{[voice.id]:voice.audio}:{})
       // Models already on set stay where they are; new ones join this shot only.
       const here=shot.objects.map(id=>project.casting[id]?.prop).filter(Boolean)
       const fresh=here.filter(slug=>!s.cast.includes(slug)).slice(0,8-s.cast.length)
       s.cast=[...s.cast,...fresh]
       s.focus=here.find(slug=>s.cast.includes(slug))??s.focus
-      Object.assign(s,{line:shot.line,camera:shot.camera,name:shot.camera+' '+s.name.split(' ').at(-1),enter:!!fresh.length,voice:voiceOf(voice),duration:seconds(voice.duration)})
+      Object.assign(s,{line:shot.line,camera:shot.camera,name:shot.camera+' '+s.name.split(' ').at(-1),enter:!!fresh.length,voice:voice?voiceOf(voice):undefined,duration:voice?seconds(voice.duration):readingTime(shot.line)})
       tidy(project)
     })
     if(made.got.notes.length)say('No model found for '+made.got.notes.join(', '))
@@ -281,5 +284,5 @@ export function newOnePrompt(ctx){
     if(!modal.open)modal.showModal()
   }
 
-  return {start,review}
+  return {start,review,build,swap,rewrite,redo}
 }

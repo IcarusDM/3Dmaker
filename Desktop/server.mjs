@@ -16,13 +16,16 @@ import {createSources} from './sources.mjs'
 import {createGrab3d} from './grab3d.mjs'
 import {createSketchfab} from './sketchfab.mjs'
 import {createOneShot} from './oneshot.mjs'
+import {createTestMode} from './testmode.mjs'
 import {cpus,setPriority,constants as osConstants} from 'node:os'
 
 const root=path.dirname(fileURLToPath(import.meta.url))
 const web=path.resolve(root,'../Web')
 const data=process.env.MAKER_DATA?path.resolve(process.env.MAKER_DATA):root
 const dirs={projects:path.join(data,'Projects'),presets:path.join(data,'Library','presets'),exports:path.join(data,'Exports')}
-const port=Number(process.env.MAKER_PORT)||4310
+// Test mode: a command line drives the editor at /test, and Groq and EasyVoice are never called.
+const testing=process.argv.includes('--test')
+const port=Number(process.env.MAKER_PORT)||(testing?4320:4310)
 const hosts=new Set(['127.0.0.1:'+port,'localhost:'+port])
 const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.maker':'application/json','.woff2':'font/woff2','.png':'image/png','.jpg':'image/jpeg','.glb':'model/gltf-binary','.mp4':'video/mp4','.txt':'text/plain; charset=utf-8','.webp':'image/webp'}
 const jobs=new Map()
@@ -39,12 +42,15 @@ const keys={
 }
 keys.sketchfab=provider({name:'Sketchfab',base:'https://api.sketchfab.com/v3',env:'SKETCHFAB_API_TOKEN',file:process.env.SKETCHFAB_KEY_FILE||path.join(root,'sketchfab.key'),
   check:(base,key)=>fetch(base+'/me',{headers:{Authorization:'Token '+key},signal:AbortSignal.timeout(20_000)})})
+if(testing)for(const name of ['groq','easyvoice'])keys[name]={name:keys[name].name,base:keys[name].base,key:async()=>'',source:async()=>'none',
+  set:async()=>{throw new Reject(409,'Test mode: Groq and EasyVoice are off')}}
 const sketchfab=createSketchfab({cacheDir:path.join(data,'Library','sketchfab'),token:keys.sketchfab.key,vocabulary:()=>grab3d.names()})
 const oneShot=createOneShot({groq:keys.groq,grab3d,sketchfab})
 const voice=createVoice({cacheDir:path.join(data,'Library','voice'),easyvoice:keys.easyvoice,groq:keys.groq})
 const write=createWriter({groq:keys.groq})
 const sources=createSources({cacheDir:path.join(data,'Library','sources')})
 const keyStatus=async()=>({voice:!!await keys.easyvoice.key(),writer:!!await keys.groq.key(),sketchfab:!!await keys.sketchfab.key(),keys:{groq:await keys.groq.source(),easyvoice:await keys.easyvoice.source(),sketchfab:await keys.sketchfab.source()}})
+const testMode=testing?createTestMode({oneShot}):null
 const ffmpeg=process.env.FFMPEG||'ffmpeg',ffprobe=process.env.FFPROBE||'ffprobe'
 const hasFfmpeg=await new Promise(ok=>execFile(ffmpeg,['-version'],e=>ok(!e)))
 
@@ -211,7 +217,11 @@ async function route(req,res){
   const parts=pathname.split('/').filter(Boolean)
   if(parts[0]==='api'){
     const [,kind,name]=parts
-    if(kind==='status')return send(res,200,{app:'3DMaker',ffmpeg:hasFfmpeg,...await keyStatus()})
+    if(kind==='status')return send(res,200,{app:'3DMaker',ffmpeg:hasFfmpeg,...await keyStatus(),...(testing&&{test:true})})
+    if(testing){
+      if(kind==='test')return testMode.route(req,res,name,url,{send,body,parse,Reject})
+      if(['script','voice','oneshot'].includes(kind))throw new Reject(409,'Test mode: Groq and EasyVoice are off. Supply the script, plan and picks through the command line.')
+    }
     if(kind==='key'&&!name&&req.method==='POST'){
       // Only the editor page itself may change the key.
       if(!origin)throw new Reject(403,'Open the editor to set the key')
@@ -251,7 +261,8 @@ async function route(req,res){
     throw new Reject(404,'Not found')
   }
   if(req.method!=='GET'&&req.method!=='HEAD')throw new Reject(405,'Method not allowed')
-  return file(res,inside(web,parts.join('/')||'index.html'),{'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: blob:; media-src 'self' blob:"})
+  if(testing&&(!parts.length||pathname==='/test/')){res.writeHead(302,{Location:'/test'});return res.end()}
+  return file(res,inside(web,testing&&pathname==='/test'?'index.html':parts.join('/')||'index.html'),{'Content-Security-Policy':"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' data: blob:; media-src 'self' blob:"})
 }
 
 const server=createServer((req,res)=>route(req,res).catch(e=>{
@@ -264,7 +275,7 @@ server.on('error',e=>{
   process.exit(1)
 })
 server.listen(port,'127.0.0.1',()=>{
-  const address='http://127.0.0.1:'+port+'/'
+  const address='http://127.0.0.1:'+port+(testing?'/test':'/')
   console.log('3DMaker is running at '+address+(hasFfmpeg?'':'\nFFmpeg not found: MP4 export is unavailable.'))
   if(process.argv.includes('--open')&&!process.env.MAKER_NO_OPEN)spawn('cmd',['/c','start','',address],{detached:true,stdio:'ignore'}).unref()
 })

@@ -46,22 +46,59 @@ export function createOneShot({groq,grab3d,sketchfab}){
     return {id,line,intent:clean(s.intent,200),camera:setAngles.includes(s.camera)?s.camera:'Wide',objects:[...new Set((s.objects??[]).map(k=>keys.get(String(k))).filter(Boolean))].slice(0,3)}
   }
 
+  const ask_=seconds=>{
+    const length=Math.min(120,Math.max(10,Number(seconds)||30)),count=Math.min(20,Math.max(3,Math.round(length/4.5)))
+    return {seconds:length,count,words:Math.max(5,Math.round((length/count-.7)*2.4))}
+  }
+  // Turns a written plan (the shape Groq is asked for) into the plan the editor stages. Test mode uses it too.
+  function finishPlan(raw,prompt,seconds){
+    const {added,keys}=addObjects([],raw?.objects)
+    const shots=(raw?.shots??[]).slice(0,20).map((s,i)=>shotFrom(s,keys,crypto.randomUUID()))
+    if(!shots.length||!added.length)throw new ApiError(502,'Groq returned an empty plan. Try describing the things to show.')
+    const used=new Set(shots.flatMap(s=>s.objects))
+    return {version:1,prompt,seconds,title:clean(raw.title,40)||'New video',mood:clean(raw.mood,120),lighting:LIGHTS.includes(raw.lighting)?raw.lighting:'Daylight',
+      ground:Object.hasOwn(GROUNDS,raw.ground)?raw.ground:'forest',objects:added.filter(o=>used.has(o.id)),shots}
+  }
+  // The same for one rewritten shot: {shot, new_objects}.
+  function finishShot(raw,plan,id){
+    if(!plan?.shots?.some(s=>s.id===id))throw new ApiError(400,'That shot is not in the plan')
+    const {added,keys}=addObjects(plan.objects??[],raw?.new_objects)
+    const shot=shotFrom(raw?.shot,keys,id)
+    return {shot,objects:added.filter(o=>shot.objects.includes(o.id))}
+  }
+  // Every model a search turns up for each object, before anything is chosen.
+  async function candidates(objects,quality){
+    const wanted=(objects??[]).slice(0,8)
+    const high=quality==='high'
+    const head=o=>o.name.split(/\s+/).at(-1)
+    const found=[]
+    for(const o of wanted){
+      const rows=new Map()
+      for(const query of [o.search,o.name,head(o)]){
+        if(!query||rows.size>=10)continue
+        const hits=high?(await sketchfab.search(query)).filter(m=>m.bytes<=20*1048576&&m.faces<=300_000):await grab3d.search(query)
+        for(const m of hits.slice(0,10)){
+          const id=high?m.uid:m.slug
+          if(!rows.has(id))rows.set(id,{source:high?'sketchfab':'grab3d',id,name:m.name,author:m.author??'',license:m.license,bytes:m.bytes,tags:m.tags??[],about:m.about??''})
+        }
+      }
+      found.push([...rows.values()].slice(0,14))
+    }
+    return {wanted,found}
+  }
+
   return {
+    finishPlan,finishShot,candidates,
     async plan({prompt,seconds}){
       prompt=clean(prompt,1000)
       if(!prompt)throw new ApiError(400,'Describe the video you want')
-      seconds=Math.min(120,Math.max(10,Number(seconds)||30))
-      const count=Math.min(20,Math.max(3,Math.round(seconds/4.5))),words=Math.max(5,Math.round((seconds/count-.7)*2.4))
+      const size=ask_(seconds),{count,words}=size
+      seconds=size.seconds
       const raw=await ask('plan',record({title:str,mood:str,lighting:{type:'string',enum:LIGHTS},ground:{type:'string',enum:Object.keys(GROUNDS)},objects:list(OBJECT),shots:list(SHOT)}),
         'You plan short narrated 3D videos.\n'+RULES+'\nWrite exactly '+count+' shots with lines of about '+words+' words. Use 2 to '+MAX_OBJECTS+' different objects. Each shot lists the keys of the objects it names (at most 2 new ones per shot), and every object is named in at least one line. Title under 40 characters.',prompt,
         // A cut or lazy answer must not pass as a whole video.
         {tokens:4000+count*500,check:a=>a.shots.length<Math.ceil(count*.75)?'only '+a.shots.length+' of '+count+' shots':!a.objects.length&&'no objects'})
-      const {added,keys}=addObjects([],raw.objects)
-      const shots=(raw.shots??[]).slice(0,20).map((s,i)=>shotFrom(s,keys,crypto.randomUUID()))
-      if(!shots.length||!added.length)throw new ApiError(502,'Groq returned an empty plan. Try describing the things to show.')
-      const used=new Set(shots.flatMap(s=>s.objects))
-      return {version:1,prompt,seconds,title:clean(raw.title,40)||'New video',mood:clean(raw.mood,120),lighting:LIGHTS.includes(raw.lighting)?raw.lighting:'Daylight',
-        ground:Object.hasOwn(GROUNDS,raw.ground)?raw.ground:'forest',objects:added.filter(o=>used.has(o.id)),shots}
+      return finishPlan(raw,prompt,seconds)
     },
     // Writes one shot again. Nothing else in the plan is touched.
     async shot({plan,id,instruction}){
@@ -74,28 +111,11 @@ export function createOneShot({groq,grab3d,sketchfab}){
         'You revise one shot of a short narrated 3D video.\n'+RULES+'\nReuse the existing objects by their keys where they fit. Put only genuinely new things in new_objects. The line has at most '+(words+2)+' words.',
         JSON.stringify({request:plan.prompt,title:plan.title,mood:plan.mood,existing_objects:objects.map(o=>({key:o.id,name:o.name})),script:plan.shots.map(s=>s.line),
           rewrite_shot_number:at+1,instruction:clean(instruction,300)||'Write a different version of this shot.'}))
-      const {added,keys}=addObjects(objects,raw.new_objects)
-      const shot=shotFrom(raw.shot,keys,id)
-      return {shot,objects:added.filter(o=>shot.objects.includes(o.id))}
+      return finishShot(raw,plan,id)
     },
     // Searches for every object, then lets Groq pick by name and description, or reject them all.
     async cast({plan,objects,quality}){
-      const wanted=(objects??[]).slice(0,8)
-      const high=quality==='high'
-      const head=o=>o.name.split(/\s+/).at(-1)
-      const found=[]
-      for(const o of wanted){
-        const rows=new Map()
-        for(const query of [o.search,o.name,head(o)]){
-          if(!query||rows.size>=10)continue
-          const hits=high?(await sketchfab.search(query)).filter(m=>m.bytes<=20*1048576&&m.faces<=300_000):await grab3d.search(query)
-          for(const m of hits.slice(0,10)){
-            const id=high?m.uid:m.slug
-            if(!rows.has(id))rows.set(id,{source:high?'sketchfab':'grab3d',id,name:m.name,author:m.author??'',license:m.license,bytes:m.bytes,tags:m.tags??[],about:m.about??''})
-          }
-        }
-        found.push([...rows.values()].slice(0,14))
-      }
+      const {wanted,found}=await candidates(objects,quality)
       const choosable=wanted.map((o,i)=>({o,rows:found[i]})).filter(x=>x.rows.length)
       let picks={}
       if(choosable.length)picks=await ask('cast',record(Object.fromEntries(choosable.map(({o,rows})=>[o.id,record({
